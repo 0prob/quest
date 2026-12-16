@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>quest — Research Question Engine</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #111827;
+      --panel-2: #161f31;
+      --border: #243047;
+      --text: #e5ecf6;
+      --muted: #8b9bb4;
+      --accent: #60a5fa;
+      --accent-2: #3b82f6;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --purple: #a78bfa;
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      display: flex;
+      min-height: 100vh;
+    }
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+    .sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .brand span {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    .btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #2563eb; border-color: #2563eb; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .new-form {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .new-form.open { display: flex; }
+    .input, textarea, select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      width: 100%;
+    }
+    .input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .subject-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .subject-item {
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .subject-item:hover { background: var(--panel-2); }
+    .subject-item.active {
+      background: var(--panel-2);
+      border-color: var(--accent);
+    }
+    .subject-item .name { font-weight: 600; font-size: 13px; }
+    .subject-item .meta { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+    .llm-badge {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      flex-shrink: 0;
+    }
+    .dot.online { background: var(--green); }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 1280px;
+    }
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      max-width: 420px;
+      color: var(--muted);
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .title-wrap h2 { margin: 0 0 4px 0; font-size: 22px; letter-spacing: -0.02em; }
+    .title-wrap p { margin: 0; color: var(--muted); }
+    .run-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .batch-input { width: 68px; text-align: center; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .bar {
+      height: 5px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .bar > span { display: block; height: 100%; background: var(--accent); }
+
+    .synthesis-card {
+      background: linear-gradient(135deg, rgba(96,165,250,0.08), rgba(167,139,250,0.06));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .synthesis-card h3 { margin: 0 0 6px 0; font-size: 13px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+    .synthesis-card p { margin: 0; }
+    .contradictions { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13px; color: var(--amber); }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .tab {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 7px 14px;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .tab.active {
+      background: var(--panel-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .filters .input { max-width: 260px; }
+    .filters select { width: auto; }
+    .pill-group { display: flex; gap: 4px; }
+    .pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 5px 11px;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pill.active { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
+
+    .cards { display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 11px;
+      font-family: var(--mono);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .tag.pending { color: var(--amber); border-color: rgba(251,191,36,0.35); }
+    .tag.answered { color: var(--green); border-color: rgba(52,211,153,0.35); }
+    .q-text { font-size: 15px; font-weight: 500; }
+    .answer-box {
+      background: var(--bg);
+      border-left: 3px solid var(--green);
+      padding: 10px 12px;
+      border-radius: 6px;
+      color: #d6e0ef;
+      white-space: pre-wrap;
+    }
+    .answer-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--panel-2);
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .answer-form-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .answer-form-row .input { flex: 1; min-width: 160px; }
+    .answer-form-row select { width: auto; }
+
+    .graph-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+    .graph-wrap svg { width: 100%; height: 320px; display: block; }
+    .factor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 12px;
+    }
+    .mini-bars {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .matrix {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .strategy-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .strategy-box h4 {
+      margin: 0 0 8px 0;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+    .angle-pill {
+      font-size: 11px;
+      font-family: var(--mono);
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+    }
+    .angle-pill.answered { color: var(--green); border-color: rgba(52,211,153,0.45); background: rgba(52,211,153,0.08); }
+    .angle-pill.pending { color: var(--amber); border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.08); }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--panel-2);
+      border: 1px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      z-index: 50;
+    }
+    .toast.show { display: block; }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>quest</h1>
+      <span>question engine</span>
+    </div>
+    <button class="btn btn-primary" id="btn-toggle-new">+ New Subject</button>
+    <form class="new-form" id="new-form">
+      <input class="input" id="new-subject" placeholder="Subject (e.g. urban transit)" required />
+      <input class="input" id="new-goal" placeholder="Goal (optional)" />
+      <button class="btn btn-primary" type="submit">Create</button>
+    </form>
+    <div class="subject-list" id="subject-list"></div>
+    <div class="llm-badge" id="llm-badge">
+      <span class="dot" id="llm-dot"></span>
+      <span id="llm-text">Checking provider...</span>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="empty-state">
+      <h2>Select or create a subject</h2>
+      <p>quest sweeps 52 research angles across 10 strategies, extracts factors, and iterates on high-importance, low-confidence gaps.</p>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const FACTOR_KINDS = ["causal", "structural", "actor", "constraint", "consequence", "analogy", "unknown"];
+    const appState = {
+      subjects: [],
+      currentSlug: null,
+      data: null,
+      tab: "questions",
+      qFilter: "all",
+      qStrategy: "all",
+      qSearch: "",
+      selectedFactorId: null,
+      busy: false,
+    };
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        headers: { "Content-Type": "application/json" },
+        ...opts,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    async function loadSubjects(selectSlug = null) {
+      const data = await api("/api/subjects");
+      appState.subjects = data.subjects || [];
+      renderSidebar(data.llm);
+      const target = selectSlug || appState.currentSlug || (appState.subjects[0] && appState.subjects[0].slug);
+      if (target) {
+        await selectSubject(target);
+      } else {
+        renderMain();
+      }
+    }
+
+    async function selectSubject(slug) {
+      appState.currentSlug = slug;
+      appState.selectedFactorId = null;
+      appState.data = await api(`/api/subjects/${encodeURIComponent(slug)}`);
+      renderSidebar(appState.data.llm);
+      renderMain();
+    }
+
+    function renderSidebar(llmInfo) {
+      const dot = document.getElementById("llm-dot");
+      const text = document.getElementById("llm-text");
+      if (llmInfo && llmInfo.available) {
+        dot.classList.add("online");
+        text.textContent = `Auto-answer: ${llmInfo.provider}`;
+      } else {
+        dot.classList.remove("online");
+        text.textContent = "Offline / Manual mode";
+      }
+
+      const list = document.getElementById("subject-list");
+      if (!appState.subjects.length) {
+        list.innerHTML = `<div style="color:var(--muted);font-size:12px;padding:8px;">No subjects yet.</div>`;
+        return;
+      }
+      list.innerHTML = appState.subjects.map(s => {
+        const r = s.report;
+        const active = s.slug === appState.currentSlug ? "active" : "";
+        return `
+          <button class="subject-item ${active}" data-slug="${esc(s.slug)}">
+            <span class="name">${esc(s.subject)}</span>
+            <span class="meta">r${r.round} · cov ${esc(r.base_angle_coverage)} · ${r.factors_discovered} factors</span>
+          </button>
+        `;
+      }).join("");
+      list.querySelectorAll(".subject-item").forEach(btn => {
+        btn.addEventListener("click", () => selectSubject(btn.dataset.slug));
+      });
+    }
+
+    function renderMain() {
+      const main = document.getElementById("main");
+      if (!appState.data) return;
+
+      const { state, report, taxonomy } = appState.data;
+      const [covNum, covDen] = String(report.base_angle_coverage).split("/").map(Number);
+      const covPct = covDen ? Math.round((covNum / covDen) * 100) : 0;
+
+      main.innerHTML = `
+        <div class="topbar">
+          <div class="title-wrap">
+            <h2>${esc(state.subject)}</h2>
+            <p>${esc(state.goal)}</p>
+          </div>
+          <div class="run-controls">
+            <span class="tag">round ${state.round}</span>
+            <input class="input batch-input" id="batch-size" type="number" min="1" max="50" value="8" title="Batch size" />
+            <button class="btn btn-primary" id="btn-run" ${appState.busy ? "disabled" : ""}>
+              ${appState.busy ? "Running..." : "Run Round"}
+            </button>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="label">Base Angle Coverage</div>
+            <div class="val">${esc(report.base_angle_coverage)}</div>
+            <div class="bar"><span style="width:${covPct}%"></span></div>
+          </div>
+          <div class="kpi">
+            <div class="label">Questions</div>
+            <div class="val">${report.questions_answered} / ${report.questions_total}</div>
+            <div class="sub">${report.questions_pending} pending</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Factors Discovered</div>
+            <div class="val">${report.factors_discovered}</div>
+            <div class="sub">avg confidence ${report.avg_factor_confidence}</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Open Threads</div>
+            <div class="val">${report.open_threads_remaining}</div>
+            <div class="sub">follow-up leads</div>
+          </div>
+        </div>
+
+        ${(state.synthesis || (state.contradictions && state.contradictions.length)) ? `
+          <div class="synthesis-card">
+            <h3>Working Synthesis</h3>
+            <p>${esc(state.synthesis || "No synthesis generated yet.")}</p>
+            ${state.contradictions && state.contradictions.length ? `
+              <div class="contradictions">
+                <strong>Contradictions / Gaps:</strong>
+                ${state.contradictions.map(c => `<div>• ${esc(c)}</div>`).join("")}
+              </div>
+            ` : ""}
+          </div>
+        ` : ""}
+
+        <div class="tabs">
+          <button class="tab ${appState.tab === "questions" ? "active" : ""}" data-tab="questions">Questions (${report.questions_total})</button>
+          <button class="tab ${appState.tab === "factors" ? "active" : ""}" data-tab="factors">Factors & Graph (${report.factors_discovered})</button>
+          <button class="tab ${appState.tab === "matrix" ? "active" : ""}" data-tab="matrix">Angle Matrix</button>
+        </div>
+
+        <div id="tab-body"></div>
+      `;
+
+      document.getElementById("btn-run").addEventListener("click", handleRunRound);
+      main.querySelectorAll(".tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          appState.tab = btn.dataset.tab;
+          renderMain();
+        });
+      });
+
+      const body = document.getElementById("tab-body");
+      if (appState.tab === "questions") renderQuestionsTab(body, state);
+      else if (appState.tab === "factors") renderFactorsTab(body, state);
+      else renderMatrixTab(body, state, taxonomy);
+    }
+
+    async function handleRunRound() {
+      if (appState.busy || !appState.currentSlug) return;
+      const batchEl = document.getElementById("batch-size");
+      const batch_size = Math.max(1, parseInt(batchEl.value || "8", 10));
+      appState.busy = true;
+      renderMain();
+      try {
+        const res = await api(`/api/subjects/${encodeURIComponent(appState.currentSlug)}/run`, {
+          method: "POST",
+          body: JSON.stringify({ batch_size }),
+        });
+        appState.data = res;
+        const r = res.result || {};
+        showToast(`Round complete: selected=${r.selected ?? 0}, answered=${r.answered ?? 0}, failed=${r.failed ?? 0}`);
+        await loadSubjects(appState.currentSlug);
+      } catch (err) {
+        showToast(`Error: ${err.message}`);
+      } finally {
+        appState.busy = false;
+        renderMain();
+      }
+    }
+
+    function renderQuestionsTab(container, state) {
+      const allQs = Object.values(state.questions || {}).reverse();
+      const strategies = [...new Set(allQs.map(q => q.strategy))].sort();
+      const filtered = allQs.filter(q => {
+        if (appState.qFilter !== "all" && q.status !== appState.qFilter) return false;
+        if (appState.qStrategy !== "all" && q.strategy !== appState.qStrategy) return false;
+        if (appState.qSearch && !q.text.toLowerCase().includes(appState.qSearch.toLowerCase())) return false;
+        return true;
+      });
+
+      container.innerHTML = `
+        <div class="filters" style="margin-bottom:12px;">
+          <div class="pill-group">
+            ${["all", "pending", "answered"].map(f => `
+              <button class="pill ${appState.qFilter === f ? "active" : ""}" data-qf="${f}">${f}</button>
+            `).join("")}
+          </div>
+          <select id="q-strat">
+            <option value="all">all strategies</option>
+            ${strategies.map(s => `<option value="${esc(s)}" ${appState.qStrategy === s ? "selected" : ""}>${esc(s)}</option>`).join("")}
+          </select>
+          <input class="input" id="q-search" placeholder="Search questions..." value="${esc(appState.qSearch)}" />
+        </div>
+        <div class="cards" id="q-cards">
+          ${filtered.length ? filtered.map(q => renderQuestionCard(q, state)).join("") : `<div class="card" style="color:var(--muted)">No matching questions. Run a round to generate candidates.</div>`}
+        </div>
+      `;
+
+      container.querySelectorAll("[data-qf]").forEach(btn => {
+        btn.addEventListener("click", () => { appState.qFilter = btn.dataset.qf; renderMain(); });
+      });
+      document.getElementById("q-strat").addEventListener("change", e => { appState.qStrategy = e.target.value; renderMain(); });
+      document.getElementById("q-search").addEventListener("input", e => { appState.qSearch = e.target.value; renderQuestionsTab(container, state); });
+
+      container.querySelectorAll(".answer-form").forEach(form => {
+        form.addEventListener("submit", async e => {
+          e.preventDefault();
+          const qid = form.dataset.qid;
+          const text = form.querySelector("textarea").value.trim();
+          const factor = form.querySelector("[name=factor]").value.trim();
+          const factor_kind = form.querySelector("[name=factor_kind]").value;
+          if (!text) return;
+          try {
+            appState.data = await api(`/api/subjects/${encodeURIComponent(appState.currentSlug)}/answer`, {
+              method: "POST",
+              body: JSON.stringify({ question_id: qid, text, factor, factor_kind }),
+            });
+            showToast(`Saved answer for ${qid}`);
+            await loadSubjects(appState.currentSlug);
+          } catch (err) {
+            showToast(`Error: ${err.message}`);
+          }
+        });
+      });
+    }
+
+    function renderQuestionCard(q, state) {
+      const factorChips = (q.factors_found || [])
+        .map(fid => state.factors[fid])
+        .filter(Boolean)
+        .map(f => `<span class="chip">${esc(f.name)} (${esc(f.kind)})</span>`)
+        .join("");
+      return `
+        <div class="card">
+          <div class="card-head">
+            <div class="chips">
+              <span class="tag ${esc(q.status)}">${esc(q.status)}</span>
+              <span class="tag">${esc(q.strategy)}/${esc(q.angle)}</span>
+              <span class="tag">score ${Number(q.score || 0).toFixed(2)}</span>
+            </div>
+            <span class="tag">${esc(q.id)}</span>
+          </div>
+          <div class="q-text">${esc(q.text)}</div>
+          ${q.answer ? `<div class="answer-box">${esc(q.answer)}</div>` : `
+            <form class="answer-form" data-qid="${esc(q.id)}">
+              <textarea rows="2" placeholder="Write an answer to feed factors back into the engine..." required></textarea>
+              <div class="answer-form-row">
+                <input class="input" name="factor" placeholder="Optional factor name (e.g. Caffeine dependence)" />
+                <select name="factor_kind">
+                  ${FACTOR_KINDS.map(k => `<option value="${k}">${k}</option>`).join("")}
+                </select>
+                <button class="btn btn-primary" type="submit">Save Answer</button>
+              </div>
+            </form>
+          `}
+          ${factorChips ? `<div class="chips">${factorChips}</div>` : ""}
+        </div>
+      `;
+    }
+
+    function renderFactorsTab(container, state) {
+      const factors = Object.values(state.factors || {}).sort((a, b) => b.importance - a.importance);
+      if (!factors.length) {
+        container.innerHTML = `<div class="card" style="color:var(--muted)">No factors discovered yet. Answer questions or run a round with an API key.</div>`;
+        return;
+      }
+      container.innerHTML = `
+        <div class="graph-wrap" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:12px;color:var(--muted);">Factor Graph (click a node to inspect connections)</span>
+            ${appState.selectedFactorId ? `<button class="pill" id="clear-focus">Clear selection</button>` : ""}
+          </div>
+          ${renderFactorGraphSvg(factors)}
+        </div>
+        <div class="factor-grid">
+          ${factors.map(f => {
+            const focused = appState.selectedFactorId === f.id ? "style='border-color:var(--accent)'" : "";
+            const related = (f.related_factor_ids || [])
+              .map(id => state.factors[id])
+              .filter(Boolean)
+              .map(rf => `<span class="chip">${esc(rf.name)}</span>`)
+              .join("");
+            return `
+              <div class="card" ${focused}>
+                <div class="card-head">
+                  <strong>${esc(f.name)}</strong>
+                  <span class="tag">${esc(f.kind)}</span>
+                </div>
+                <div class="mini-bars">
+                  <span>imp ${Number(f.importance).toFixed(2)}</span>
+                  <span>conf ${Number(f.confidence).toFixed(2)}</span>
+                </div>
+                <div style="color:#cfd9e8;">${esc(f.description)}</div>
+                ${(f.open_threads && f.open_threads.length) ? `
+                  <div class="chips">
+                    ${f.open_threads.map(t => `<span class="tag pending">? ${esc(t)}</span>`).join("")}
+                  </div>
+                ` : ""}
+                ${related ? `<div class="chips">${related}</div>` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+      const clearBtn = document.getElementById("clear-focus");
+      if (clearBtn) clearBtn.addEventListener("click", () => { appState.selectedFactorId = null; renderMain(); });
+      container.querySelectorAll("[data-fid]").forEach(node => {
+        node.addEventListener("click", () => {
+          appState.selectedFactorId = appState.selectedFactorId === node.dataset.fid ? null : node.dataset.fid;
+          renderMain();
+        });
+      });
+    }
+
+    function renderFactorGraphSvg(factors) {
+      const top = factors.slice(0, 18);
+      const w = 820, h = 300, cx = w / 2, cy = h / 2, rx = 310, ry = 110;
+      const pos = {};
+      top.forEach((f, i) => {
+        const angle = (2 * Math.PI * i) / top.length - Math.PI / 2;
+        pos[f.id] = { x: cx + rx * Math.cos(angle), y: cy + ry * Math.sin(angle) };
+      });
+      const edges = [];
+      const seen = new Set();
+      top.forEach(f => {
+        (f.related_factor_ids || []).forEach(other => {
+          if (!pos[other]) return;
+          const key = [f.id, other].sort().join("|");
+          if (seen.has(key)) return;
+          seen.add(key);
+          const highlight = !appState.selectedFactorId || appState.selectedFactorId === f.id || appState.selectedFactorId === other;
+          edges.push(`<line x1="${pos[f.id].x}" y1="${pos[f.id].y}" x2="${pos[other].x}" y2="${pos[other].y}" stroke="${highlight ? "#60a5fa" : "#243047"}" stroke-opacity="${highlight ? "0.6" : "0.25"}" stroke-width="1.5" />`);
+        });
+      });
+      const nodes = top.map(f => {
+        const p = pos[f.id];
+        const r = 7 + Math.round(f.importance * 9);
+        const sel = appState.selectedFactorId === f.id;
+        return `
+          <g data-fid="${esc(f.id)}" style="cursor:pointer;">
+            <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${sel ? "#fbbf24" : "#3b82f6"}" fill-opacity="0.85" stroke="#0b0f17" stroke-width="2" />
+            <text x="${p.x}" y="${p.y + r + 13}" text-anchor="middle" fill="#cfd9e8" font-size="11">${esc(f.name.slice(0, 22))}</text>
+          </g>
+        `;
+      });
+      return `<svg viewBox="0 0 ${w} ${h}">${edges.join("")}${nodes.join("")}</svg>`;
+    }
+
+    function renderMatrixTab(container, state, taxonomy) {
+      const covered = new Set(state.covered_angles || []);
+      const pending = new Set(
+        Object.values(state.questions || {})
+          .filter(q => q.status === "pending")
+          .map(q => `${q.strategy}:${q.angle}`)
+      );
+      container.innerHTML = `
+        <div class="matrix">
+          ${Object.entries(taxonomy || {}).map(([strat, angles]) => `
+            <div class="strategy-box">
+              <h4>${esc(strat)}</h4>
+              <div class="chips">
+                ${angles.map(a => {
+                  const key = `${strat}:${a}`;
+                  const cls = covered.has(key) ? "answered" : (pending.has(key) ? "pending" : "");
+                  return `<span class="angle-pill ${cls}">${esc(a)}</span>`;
+                }).join("")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    document.getElementById("btn-toggle-new").addEventListener("click", () => {
+      document.getElementById("new-form").classList.toggle("open");
+    });
+
+    document.getElementById("new-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const subject = document.getElementById("new-subject").value.trim();
+      const goal = document.getElementById("new-goal").value.trim();
+      if (!subject) return;
+      try {
+        const res = await api("/api/subjects", {
+          method: "POST",
+          body: JSON.stringify({ subject, goal }),
+        });
+        document.getElementById("new-subject").value = "";
+        document.getElementById("new-goal").value = "";
+        document.getElementById("new-form").classList.remove("open");
+        showToast(`Initialized "${subject}"`);
+        await loadSubjects(res.slug);
+      } catch (err) {
+        showToast(`Error: ${err.message}`);
+      }
+    });
+
+    loadSubjects();
+  </script>
+</body>
+</html>
