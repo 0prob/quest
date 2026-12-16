@@ -1,14 +1,13 @@
 from __future__ import annotations
 
 import json
-import threading
+import os
 import urllib.error
-import urllib.request
 from unittest.mock import patch
 
 import pytest
 
-from quest import cli, engine, llm, scoring, storage, strategies, web
+from quest import cli, engine, llm, scoring, storage, strategies
 from quest.models import Factor, Question, SubjectState, next_id
 
 
@@ -306,58 +305,42 @@ def test_pluggable_llm_providers(monkeypatch):
     assert isinstance(llm.get_provider(), llm.GeminiProvider)
 
 
-def test_web_ui_and_api_end_to_end(tmp_path, monkeypatch):
+def test_native_desktop_ui_end_to_end(tmp_path, monkeypatch):
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     llm.set_provider(None)
 
-    root = str(tmp_path / "runs")
-    server = web.create_server(host="127.0.0.1", port=0, root=root)
-    port = server.server_address[1]
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
+    from PyQt6.QtWidgets import QApplication
+    from quest import ui
 
-    def req(path, method="GET", body=None):
-        data = json.dumps(body).encode() if body is not None else None
-        headers = {"Content-Type": "application/json"} if body is not None else {}
-        r = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=data, headers=headers, method=method)
-        with urllib.request.urlopen(r, timeout=5) as resp:
-            return resp.status, resp.headers.get("Content-Type", ""), resp.read().decode()
+    app = QApplication.instance() or QApplication([])
+    runs_dir = str(tmp_path / "runs")
+    win = ui.QuestWindow(runs_dir=runs_dir)
 
-    try:
-        status, ctype, html = req("/")
-        assert status == 200
-        assert "text/html" in ctype
-        assert "<title>quest" in html
+    slug = win.create_subject("urban rail", "cost drivers")
+    assert slug == "urban-rail"
+    assert win.subject_list.count() == 1
 
-        status, _, raw = req("/api/subjects", method="POST", body={"subject": "urban rail", "goal": "cost drivers"})
-        assert status == 200
-        created = json.loads(raw)
-        assert created["slug"] == "urban-rail"
+    # Run 1 offline round via worker synchronously
+    worker = ui.RoundWorker(win.current_state, batch_size=3, runs_dir=runs_dir)
+    worker.run()
+    win.refresh_subjects(select_slug=slug)
+    assert len(win.current_state.questions) == 3
 
-        status, _, raw = req("/api/subjects")
-        assert status == 200
-        assert len(json.loads(raw)["subjects"]) == 1
+    qid = next(iter(win.current_state.questions))
+    win.save_manual_answer(qid, "Tunneling costs dominate", "Tunneling cost", "constraint")
+    assert win.current_state.questions[qid].status == "answered"
+    assert len(win.current_state.factors) == 1
 
-        status, _, raw = req("/api/subjects/urban-rail/run", method="POST", body={"batch_size": 3})
-        assert status == 200
-        ran = json.loads(raw)
-        assert ran["result"]["selected"] == 3
-        qid = next(iter(ran["state"]["questions"]))
-
-        status, _, raw = req(
-            "/api/subjects/urban-rail/answer",
-            method="POST",
-            body={"question_id": qid, "text": "Tunneling costs dominate", "factor": "Tunneling cost", "factor_kind": "constraint"},
-        )
-        assert status == 200
-        answered = json.loads(raw)
-        assert answered["report"]["questions_answered"] == 1
-        assert answered["report"]["factors_discovered"] == 1
-    finally:
-        server.shutdown()
-        server.server_close()
+    # Exercise painting/resizing of FactorGraphWidget and tab switching
+    win.tabs.setCurrentIndex(1)
+    win.factor_graph.resize(600, 260)
+    win.factor_graph.repaint()
+    win.tabs.setCurrentIndex(2)
+    app.processEvents()
+    win.close()
 
 
 def test_run_suite_script_offline(tmp_path, monkeypatch):

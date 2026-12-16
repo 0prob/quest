@@ -1,0 +1,355 @@
+{
+  "subject": "Bronze Age Collapse",
+  "goal": "Separate well-evidenced causal mechanisms from speculative narratives and identify feedback loops between them.",
+  "round": 3,
+  "questions": {
+    "q7_4536fe": {
+      "id": "q7_4536fe",
+      "text": "What is the most immediate, proximate cause of Bronze Age Collapse?",
+      "strategy": "causal",
+      "angle": "immediate_cause",
+      "parent_id": null,
+      "depth": 0,
+      "status": "answered",
+      "novelty": 1.0,
+      "leverage": 0.9,
+      "uncertainty": 0.5,
+      "score": 0.8400000000000001,
+      "answer": "Rapid, overlapping shocks between ~1200\u20131150 BCE\u2014prolonged Eastern Mediterranean megadrought, famine, internal rebellions, and seaborne/land migrations ('Sea Peoples')\u2014overwhelmed palace economies simultaneously.",
+      "factors_found": [
+        "f1_b0d0e3",
+        "f2_79cf23"
+      ],
+      "created_at": 1797445200.3892987,
+      "answered_at": 1797445248.1850455
+    },
+    "q31_c076aa": {
+      "id": "q31_c076aa",
+      "text": "What flows into Bronze Age Collapse (inputs/resources) and what flows out (outputs/effects)?",
+      "strategy": "systems",
+      "angle": "inputs_outputs",
+      "parent_id": null,
+      "depth": 0,
+      "status": "answered",
+      "novelty": 0.7135220125786164,
+      "leverage": 0.85,
+      "uncertainty": 0.5,
+      "score": 0.8225,
+      "answer": "Palace centers depended on long-distance tin and copper imports (Afghanistan/Central Asia and Cyprus) to produce bronze, plus centralized grain redistribution; collapse severed trade routes and eliminated palatial literacy (Linear B).",
+      "factors_found": [
+        "f3_6e33dc"
+      ],
+      "created_at": 1797445200.3893595,
+      "answered_at": 1797445248.1851985
+    },
+    "q46_e41140": {
+      "id": "q46_e41140",
+      "text": "What is the strongest argument that the standard account of Bronze Age Collapse is wrong or incomplete?",
+      "strategy": "adversarial",
+      "angle": "steelman_skeptic",
+      "parent_id": null,
+      "depth": 0,
+      "status": "answered",
+      "novelty": 0.648235294117647,
+      "leverage": 0.8,
+      "uncertainty": 0.5,
+      "score": 0.8049999999999999,
+      "answer": "Single-cause 'invasion by Sea Peoples' accounts confuse symptoms with root causes; Egypt survived (diminished) and Assyria endured, showing collapse was selective rather than a uniform external conquest.",
+      "factors_found": [
+        "f4_b42159"
+      ],
+      "created_at": 1797445200.3893948,
+      "answered_at": 1797445248.185362
+    },
+    "q20_e7bc15": {
+      "id": "q20_e7bc15",
+      "text": "Who benefits from Bronze Age Collapse, and how much power do they have over it?",
+      "strategy": "stakeholder",
+      "angle": "beneficiaries",
+      "parent_id": null,
+      "depth": 0,
+      "status": "answered",
+      "novelty": 0.7061643835616438,
+      "leverage": 0.75,
+      "uncertainty": 0.5,
+      "score": 0.7875,
+      "answer": "Decentralized maritime traders (early Phoenicians), highland pastoralists, and emerging iron-working communities gained autonomy once monopolistic palace elites collapsed.",
+      "factors_found": [
+        "f5_f6bb78"
+      ],
+      "created_at": 1797445200.3893325,
+      "answered_at": 1797445248.1855958
+    },
+    "q14_1a2138": {
+      "id": "q14_1a2138",
+      "text": "What are the constituent parts or subsystems of Bronze Age Collapse?",
+      "strategy": "structural",
+      "angle": "components",
+      "parent_id": null,
+      "depth": 0,
+      "status": "answered",
+      "novelty": 0.5664814814814815,
+      "leverage": 0.7,
+      "uncertainty": 0.5,
+      "score": 0.77,
+      "answer": "Interlocking subsystems: Mycenaean, Hittite, Mitanni/Levantine vassals, and New Kingdom Egypt\u2014bound by royal diplomacy, prestige-gift exchange, and shared Mediterranean shipping.",
+      "factors_found": [
+        "f6_5ced12"
+      ],
+      "created_at": 1797445200.3893166,
+      "answered_at": 1797445248.1858957
+    },
+    "q41_041bf2": {
+      "id": "q41_041bf2",
+      "text": "What do experts agree on about Bronze Age Collapse, and what do they still dispute?",
+      "strategy": "epistemic",
+      "angle": "consensus",
+      "parent_id": null,
+      "depth": 0,
+      "status": "answered",
+      "novelty": 0.5839506172839506,
+      "leverage": 0.7,
+      "uncertainty": 0.5,
+      "score": 0.77,
+      "answer": "Experts agree on a multi-causal 'systems collapse' around 1177 BCE involving climate stress, trade disruption, and migrations; they dispute the relative weight of drought vs warfare vs internal class revolt.",
+      "factors_found": [
+        "f7_100cbe"
+      ],
+      "created_at": 1797445200.3893826,
+      "answered_at": 1797445248.1862164
+    },
+    "q15_f5c604": {
+      "id": "q15_f5c604",
+      "text": "Which archaeological destruction layers show internal revolt vs external siege?",
+      "strategy": "factor_thread",
+      "angle": "open_thread",
+      "parent_id": "f7_100cbe",
+      "depth": 1,
+      "status": "answered",
+      "novelty": 0.8848101265822785,
+      "leverage": 0.967,
+      "uncertainty": 0.35,
+      "score": 0.7798740506329115,
+      "answer": "Deepening analysis for bronze-age-collapse: empirical evidence highlights tight coupling between structural constraints and actor incentives.",
+      "factors_found": [],
+      "created_at": 1797445248.1874971,
+      "answered_at": 1797445248.3205647
+    },
+    "q21_9b8d70": {
+      "id": "q21_9b8d70",
+      "text": "Who has an interest in Sea Peoples migrations and raids being seen a certain way?",
+      "strategy": "factor_followup",
+      "angle": "factor_stakeholder",
+      "parent_id": "f2_79cf23",
+      "depth": 1,
+      "status": "answered",
+      "novelty": 0.8770270270270271,
+      "leverage": 0.8625,
+      "uncertainty": 0.25,
+      "score": 0.7151858108108109,
+      "answer": "Deepening analysis for bronze-age-collapse: empirical evidence highlights tight coupling between structural constraints and actor incentives.",
+      "factors_found": [],
+      "created_at": 1797445248.1875196,
+      "answered_at": 1797445248.3205664
+    },
+    "q73_2542c4": {
+      "id": "q73_2542c4",
+      "text": "What would be different if Bronze Age Collapse did not exist, or had never happened?",
+      "strategy": "causal",
+      "angle": "counterfactual",
+      "parent_id": null,
+      "depth": 0,
+      "status": "answered",
+      "novelty": 0.680921052631579,
+      "leverage": 0.9,
+      "uncertainty": 0.5,
+      "score": 0.7123684210526315,
+      "answer": "Deepening analysis for bronze-age-collapse: empirical evidence highlights tight coupling between structural constraints and actor incentives.",
+      "factors_found": [],
+      "created_at": 1797445248.1876974,
+      "answered_at": 1797445248.3205674
+    },
+    "q93_df9658": {
+      "id": "q93_df9658",
+      "text": "How does Bronze Age Collapse behave differently at small scale vs large scale?",
+      "strategy": "systems",
+      "angle": "scale_effects",
+      "parent_id": null,
+      "depth": 0,
+      "status": "answered",
+      "novelty": 0.704192546583851,
+      "leverage": 0.85,
+      "uncertainty": 0.5,
+      "score": 0.7041770186335403,
+      "answer": "Deepening analysis for bronze-age-collapse: empirical evidence highlights tight coupling between structural constraints and actor incentives.",
+      "factors_found": [],
+      "created_at": 1797445248.1877642,
+      "answered_at": 1797445248.3205678
+    },
+    "q23_186bcd": {
+      "id": "q23_186bcd",
+      "text": "Were Sea Peoples primarily climate refugees or opportunistic mercenaries?",
+      "strategy": "factor_thread",
+      "angle": "open_thread",
+      "parent_id": "f2_79cf23",
+      "depth": 1,
+      "status": "answered",
+      "novelty": 0.7724242424242425,
+      "leverage": 0.9624999999999999,
+      "uncertainty": 0.25,
+      "score": 0.7552537878787878,
+      "answer": "Deepening analysis for bronze-age-collapse: empirical evidence highlights tight coupling between structural constraints and actor incentives.",
+      "factors_found": [],
+      "created_at": 1797445248.187525,
+      "answered_at": 1797445248.3205683
+    },
+    "q103_4b7fa0": {
+      "id": "q103_4b7fa0",
+      "text": "Under what conditions would Bronze Age Collapse stop existing or become obsolete?",
+      "strategy": "adversarial",
+      "angle": "failure_forecast",
+      "parent_id": null,
+      "depth": 0,
+      "status": "answered",
+      "novelty": 0.6663636363636364,
+      "leverage": 0.8,
+      "uncertainty": 0.5,
+      "score": 0.6723489932885905,
+      "answer": "Deepening analysis for bronze-age-collapse: empirical evidence highlights tight coupling between structural constraints and actor incentives.",
+      "factors_found": [],
+      "created_at": 1797445248.1877978,
+      "answered_at": 1797445248.320569
+    }
+  },
+  "factors": {
+    "f1_b0d0e3": {
+      "id": "f1_b0d0e3",
+      "name": "Eastern Mediterranean megadrought",
+      "kind": "causal",
+      "description": "Multi-decade aridification (~1200\u2013850 BCE) documented in pollen and speleothem records, triggering crop failures.",
+      "confidence": 0.85,
+      "importance": 0.9,
+      "source_question_id": "q7_4536fe",
+      "related_factor_ids": [
+        "f2_79cf23"
+      ],
+      "open_threads": [
+        "How synchronized was drought timing across Anatolia, Levant, and Greece?"
+      ],
+      "created_at": 1797445248.1850736
+    },
+    "f2_79cf23": {
+      "id": "f2_79cf23",
+      "name": "Sea Peoples migrations and raids",
+      "kind": "actor",
+      "description": "Coalitions of displaced maritime groups attacking Ugarit, Cyprus, and Egypt; both symptom and accelerator of collapse.",
+      "confidence": 0.75,
+      "importance": 0.75,
+      "source_question_id": "q7_4536fe",
+      "related_factor_ids": [
+        "f1_b0d0e3"
+      ],
+      "open_threads": [],
+      "created_at": 1797445248.1851935
+    },
+    "f3_6e33dc": {
+      "id": "f3_6e33dc",
+      "name": "Long-distance tin and copper supply chains",
+      "kind": "constraint",
+      "description": "Bronze required alloying ~10% tin (rare, distant) with copper; trade disruption crippled military and agricultural tools.",
+      "confidence": 0.9,
+      "importance": 0.88,
+      "source_question_id": "q31_c076aa",
+      "related_factor_ids": [],
+      "open_threads": [
+        "Did iron adoption accelerate because bronze supply failed or independently?"
+      ],
+      "created_at": 1797445248.1853597
+    },
+    "f4_b42159": {
+      "id": "f4_b42159",
+      "name": "Palace-economy fragility and over-centralization",
+      "kind": "structural",
+      "description": "Top-heavy redistributive bureaucracies had thin buffers against multi-year harvest failures.",
+      "confidence": 0.8,
+      "importance": 0.85,
+      "source_question_id": "q46_e41140",
+      "related_factor_ids": [],
+      "open_threads": [
+        "Why did Phoenician city-states adapt and thrive while Mycenaean palaces vanished?"
+      ],
+      "created_at": 1797445248.1855934
+    },
+    "f5_f6bb78": {
+      "id": "f5_f6bb78",
+      "name": "Rise of decentralized iron-age polities",
+      "kind": "consequence",
+      "description": "Iron ore was locally abundant compared to tin, democratizing tool and weapon production outside palace monopolies.",
+      "confidence": 0.82,
+      "importance": 0.8,
+      "source_question_id": "q20_e7bc15",
+      "related_factor_ids": [],
+      "open_threads": [],
+      "created_at": 1797445248.1858933
+    },
+    "f6_5ced12": {
+      "id": "f6_5ced12",
+      "name": "Tightly coupled international trade network",
+      "kind": "structural",
+      "description": "High interdependence meant failure in one hub (e.g., Ugarit or Hattusa) cascaded across partners.",
+      "confidence": 0.85,
+      "importance": 0.87,
+      "source_question_id": "q14_1a2138",
+      "related_factor_ids": [],
+      "open_threads": [],
+      "created_at": 1797445248.1862142
+    },
+    "f7_100cbe": {
+      "id": "f7_100cbe",
+      "name": "Systems collapse consensus vs weighting dispute",
+      "kind": "unknown",
+      "description": "Relative causal share of climate, internal rebellion, and migration remains contested due to sparse textual records.",
+      "confidence": 0.65,
+      "importance": 0.78,
+      "source_question_id": "q41_041bf2",
+      "related_factor_ids": [],
+      "open_threads": [],
+      "created_at": 1797445248.1866188
+    }
+  },
+  "covered_angles": [
+    "adversarial:failure_forecast",
+    "adversarial:steelman_skeptic",
+    "causal:counterfactual",
+    "causal:immediate_cause",
+    "epistemic:consensus",
+    "factor_followup:factor_stakeholder",
+    "factor_thread:open_thread",
+    "stakeholder:beneficiaries",
+    "structural:components",
+    "systems:inputs_outputs",
+    "systems:scale_effects"
+  ],
+  "asked_factor_angles": [
+    "f2_79cf23:factor_stakeholder"
+  ],
+  "seen_texts": [
+    "how does bronze age collapse behave differently at small scale vs large scale?",
+    "under what conditions would bronze age collapse stop existing or become obsolete?",
+    "were sea peoples primarily climate refugees or opportunistic mercenaries?",
+    "what are the constituent parts or subsystems of bronze age collapse?",
+    "what do experts agree on about bronze age collapse, and what do they still dispute?",
+    "what flows into bronze age collapse (inputs/resources) and what flows out (outputs/effects)?",
+    "what is the most immediate, proximate cause of bronze age collapse?",
+    "what is the strongest argument that the standard account of bronze age collapse is wrong or incomplete?",
+    "what would be different if bronze age collapse did not exist, or had never happened?",
+    "which archaeological destruction layers show internal revolt vs external siege?",
+    "who benefits from bronze age collapse, and how much power do they have over it?",
+    "who has an interest in sea peoples migrations and raids being seen a certain way?"
+  ],
+  "synthesis": "Bronze Age Collapse is driven primarily by Eastern Mediterranean megadrought, Long-distance tin and copper supply chains, Tightly coupled international trade network.",
+  "contradictions": [
+    "Systems collapse consensus vs weighting dispute"
+  ],
+  "log": []
+}

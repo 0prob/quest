@@ -12,9 +12,8 @@ from __future__ import annotations
 import argparse
 import sys
 import time
-import webbrowser
 
-from . import engine, llm, storage, web
+from . import engine, llm, storage
 from .models import VALID_FACTOR_KINDS
 
 
@@ -100,19 +99,9 @@ def cmd_answer(args):
     print(f"recorded answer for {q.id}")
 
 
-def cmd_ui(args):
-    server = web.create_server(host=args.host, port=args.port)
-    actual_port = server.server_address[1]
-    url = f"http://{args.host}:{actual_port}"
-    print(f"quest UI running at {url} (Ctrl+C to stop)")
-    if args.open:
-        webbrowser.open(url)
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        print("\nshutting down")
-    finally:
-        server.server_close()
+def cmd_ui(_args):
+    from . import ui
+    sys.exit(ui.launch())
 
 
 def _print_report(report: dict):
@@ -172,10 +161,7 @@ def main(argv=None):
     p_answer.add_argument("--factor-kind", default="unknown", choices=VALID_FACTOR_KINDS)
     p_answer.set_defaults(func=cmd_answer)
 
-    p_ui = sub.add_parser("ui", help="launch the local web UI")
-    p_ui.add_argument("--host", default="127.0.0.1")
-    p_ui.add_argument("--port", type=int, default=8420)
-    p_ui.add_argument("--open", action="store_true", help="open browser automatically")
+    p_ui = sub.add_parser("ui", help="launch the native desktop UI")
     p_ui.set_defaults(func=cmd_ui)
 
     args = p.parse_args(argv)

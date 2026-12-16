@@ -1,0 +1,703 @@
+[
+  {
+    "group": "diagnostic",
+    "slug": "bronze-age-collapse",
+    "subject": "Bronze Age Collapse",
+    "elapsed_s": 0.0,
+    "rounds_executed": 3,
+    "report": {
+      "round": 3,
+      "base_angle_coverage": "9/52",
+      "questions_total": 12,
+      "questions_answered": 12,
+      "questions_pending": 0,
+      "factors_discovered": 7,
+      "avg_factor_confidence": 0.8,
+      "open_threads_remaining": 3,
+      "top_factors": [
+        [
+          "Eastern Mediterranean megadrought",
+          0.9,
+          0.85
+        ],
+        [
+          "Long-distance tin and copper supply chains",
+          0.88,
+          0.9
+        ],
+        [
+          "Tightly coupled international trade network",
+          0.87,
+          0.85
+        ],
+        [
+          "Palace-economy fragility and over-centralization",
+          0.85,
+          0.8
+        ],
+        [
+          "Rise of decentralized iron-age polities",
+          0.8,
+          0.82
+        ],
+        [
+          "Systems collapse consensus vs weighting dispute",
+          0.78,
+          0.65
+        ],
+        [
+          "Sea Peoples migrations and raids",
+          0.75,
+          0.75
+        ]
+      ],
+      "synthesis": "Bronze Age Collapse is driven primarily by Eastern Mediterranean megadrought, Long-distance tin and copper supply chains, Tightly coupled international trade network.",
+      "contradictions": [
+        "Systems collapse consensus vs weighting dispute"
+      ]
+    }
+  },
+  {
+    "group": "diagnostic",
+    "slug": "software-project-deadline-misses",
+    "subject": "Software project deadline misses",
+    "elapsed_s": 0.0,
+    "rounds_executed": 3,
+    "report": {
+      "round": 3,
+      "base_angle_coverage": "9/52",
+      "questions_total": 12,
+      "questions_answered": 12,
+      "questions_pending": 0,
+      "factors_discovered": 7,
+      "avg_factor_confidence": 0.83,
+      "open_threads_remaining": 2,
+      "top_factors": [
+        [
+          "Political anchoring of arbitrary dates",
+          0.9,
+          0.85
+        ],
+        [
+          "Scope creep and shifting requirements",
+          0.88,
+          0.9
+        ],
+        [
+          "Integration and coordination overhead (Brooks's Law)",
+          0.86,
+          0.88
+        ],
+        [
+          "Optimism bias and planning fallacy",
+          0.85,
+          0.9
+        ],
+        [
+          "Principal-agent incentive mismatch",
+          0.83,
+          0.82
+        ],
+        [
+          "Tail-loaded integration and QA compression",
+          0.8,
+          0.87
+        ],
+        [
+          "Estimation vs appetite-shaping debate",
+          0.72,
+          0.6
+        ]
+      ],
+      "synthesis": "Software project deadline misses is driven primarily by Political anchoring of arbitrary dates, Scope creep and shifting requirements, Integration and coordination overhead (Brooks's Law).",
+      "contradictions": [
+        "Estimation vs appetite-shaping debate"
+      ]
+    }
+  },
+  {
+    "group": "diagnostic",
+    "slug": "u-s--healthcare-administrative-overhead",
+    "subject": "U.S. healthcare administrative overhead",
+    "elapsed_s": 0.0,
+    "rounds_executed": 3,
+    "report": {
+      "round": 3,
+      "base_angle_coverage": "9/52",
+      "questions_total": 12,
+      "questions_answered": 12,
+      "questions_pending": 0,
+      "factors_discovered": 6,
+      "avg_factor_confidence": 0.79,
+      "open_threads_remaining": 1,
+      "top_factors": [
+        [
+          "Multi-payer billing and coding fragmentation",
+          0.95,
+          0.92
+        ],
+        [
+          "Prior authorization arms race",
+          0.9,
+          0.88
+        ],
+        [
+          "Entrenched revenue-cycle and PBM intermediaries",
+          0.86,
+          0.85
+        ],
+        [
+          "Employer-tied fragmented insurance market",
+          0.84,
+          0.88
+        ],
+        [
+          "Standardization vs single-payer savings gap",
+          0.8,
+          0.62
+        ],
+        [
+          "Utilization management vs administrative waste boundary",
+          0.78,
+          0.6
+        ]
+      ],
+      "synthesis": "U.S. healthcare administrative overhead is driven primarily by Multi-payer billing and coding fragmentation, Prior authorization arms race, Entrenched revenue-cycle and PBM intermediaries.",
+      "contradictions": [
+        "Utilization management vs administrative waste boundary",
+        "Standardization vs single-payer savings gap"
+      ]
+    }
+  },
+  {
+    "group": "diagnostic",
+    "slug": "llm-reasoning-definitions-and-criteria",
+    "subject": "LLM reasoning definitions and criteria",
+    "elapsed_s": 0.0,
+    "rounds_executed": 3,
+    "report": {
+      "round": 3,
+      "base_angle_coverage": "9/52",
+      "questions_total": 12,
+      "questions_answered": 12,
+      "questions_pending": 0,
+      "factors_discovered": 6,
+      "avg_factor_confidence": 0.77,
+      "open_threads_remaining": 1,
+      "top_factors": [
+        [
+          "Memorization vs out-of-distribution generalization gap",
+          0.92,
+          0.88
+        ],
+        [
+          "World-model vs approximate-retrieval dispute",
+          0.9,
+          0.55
+        ],
+        [
+          "Inference-time search and verification",
+          0.88,
+          0.85
+        ],
+        [
+          "Compositional state tracking",
+          0.87,
+          0.84
+        ],
+        [
+          "Anthropocentric double standard in evaluation",
+          0.76,
+          0.72
+        ],
+        [
+          "Commercial incentives around 'reasoning' branding",
+          0.75,
+          0.8
+        ]
+      ],
+      "synthesis": "LLM reasoning definitions and criteria is driven primarily by Memorization vs out-of-distribution generalization gap, World-model vs approximate-retrieval dispute, Inference-time search and verification.",
+      "contradictions": [
+        "World-model vs approximate-retrieval dispute"
+      ]
+    }
+  },
+  {
+    "group": "diagnostic",
+    "slug": "grid-scale-long-duration-energy-storage-scarcity",
+    "subject": "Grid-scale long-duration energy storage scarcity",
+    "elapsed_s": 0.0,
+    "rounds_executed": 3,
+    "report": {
+      "round": 3,
+      "base_angle_coverage": "8/52",
+      "questions_total": 12,
+      "questions_answered": 12,
+      "questions_pending": 0,
+      "factors_discovered": 6,
+      "avg_factor_confidence": 0.82,
+      "open_threads_remaining": 0,
+      "top_factors": [
+        [
+          "Low utilization / cycle-frequency economics",
+          0.95,
+          0.92
+        ],
+        [
+          "Missing market signals for multi-day capacity",
+          0.88,
+          0.86
+        ],
+        [
+          "Incumbent competition from gas peakers and transmission",
+          0.87,
+          0.88
+        ],
+        [
+          "Overbuild + transmission + demand-flexibility substitute",
+          0.85,
+          0.78
+        ],
+        [
+          "Efficiency vs energy-capacity cost trade-off",
+          0.84,
+          0.9
+        ],
+        [
+          "LDES vs clean-firm generation winner uncertainty",
+          0.82,
+          0.6
+        ]
+      ],
+      "synthesis": "Grid-scale long-duration energy storage scarcity is driven primarily by Low utilization / cycle-frequency economics, Missing market signals for multi-day capacity, Incumbent competition from gas peakers and transmission.",
+      "contradictions": [
+        "LDES vs clean-firm generation winner uncertainty"
+      ]
+    }
+  },
+  {
+    "group": "high-value",
+    "slug": "immune-systems-vs-distributed-cybersecurity",
+    "subject": "Immune systems vs distributed cybersecurity",
+    "elapsed_s": 0.0,
+    "rounds_executed": 4,
+    "report": {
+      "round": 4,
+      "base_angle_coverage": "18/52",
+      "questions_total": 24,
+      "questions_answered": 24,
+      "questions_pending": 0,
+      "factors_discovered": 6,
+      "avg_factor_confidence": 0.83,
+      "open_threads_remaining": 0,
+      "top_factors": [
+        [
+          "Adversarial co-evolutionary arms race",
+          0.94,
+          0.92
+        ],
+        [
+          "Software monoculture vs biological MHC diversity",
+          0.9,
+          0.9
+        ],
+        [
+          "Danger-signal (context) vs pure signature matching",
+          0.88,
+          0.85
+        ],
+        [
+          "Autoimmunity vs alert-fatigue false-positive cost",
+          0.86,
+          0.88
+        ],
+        [
+          "Negative selection / self-vs-nonself baseline",
+          0.83,
+          0.84
+        ],
+        [
+          "Autonomous containment risk boundary",
+          0.8,
+          0.6
+        ]
+      ],
+      "synthesis": "Immune systems vs distributed cybersecurity centers on Adversarial co-evolutionary arms race, Software monoculture vs biological MHC diversity, Danger-signal (context) vs pure signature matching.",
+      "contradictions": [
+        "Autonomous containment risk boundary"
+      ]
+    }
+  },
+  {
+    "group": "high-value",
+    "slug": "mycorrhizal-networks-vs-supply-chain-resilience",
+    "subject": "Mycorrhizal networks vs supply chain resilience",
+    "elapsed_s": 0.0,
+    "rounds_executed": 4,
+    "report": {
+      "round": 4,
+      "base_angle_coverage": "18/52",
+      "questions_total": 24,
+      "questions_answered": 24,
+      "questions_pending": 0,
+      "factors_discovered": 6,
+      "avg_factor_confidence": 0.79,
+      "open_threads_remaining": 0,
+      "top_factors": [
+        [
+          "Redundant multi-pathing vs lean efficiency",
+          0.91,
+          0.9
+        ],
+        [
+          "Scale-free hub vulnerability",
+          0.87,
+          0.86
+        ],
+        [
+          "Decentralized source-sink resource routing",
+          0.85,
+          0.82
+        ],
+        [
+          "Bidirectional biological market exchange",
+          0.84,
+          0.8
+        ],
+        [
+          "Self-interested broker vs altruistic network myth",
+          0.82,
+          0.65
+        ],
+        [
+          "Incentive alignment in multi-tier visibility",
+          0.78,
+          0.7
+        ]
+      ],
+      "synthesis": "Mycorrhizal networks vs supply chain resilience centers on Redundant multi-pathing vs lean efficiency, Scale-free hub vulnerability, Decentralized source-sink resource routing.",
+      "contradictions": [
+        "Self-interested broker vs altruistic network myth",
+        "Incentive alignment in multi-tier visibility"
+      ]
+    }
+  },
+  {
+    "group": "high-value",
+    "slug": "aviation-crm-vs-surgical-and-software-incident-response",
+    "subject": "Aviation CRM vs surgical and software incident response",
+    "elapsed_s": 0.0,
+    "rounds_executed": 4,
+    "report": {
+      "round": 4,
+      "base_angle_coverage": "19/52",
+      "questions_total": 24,
+      "questions_answered": 24,
+      "questions_pending": 0,
+      "factors_discovered": 6,
+      "avg_factor_confidence": 0.85,
+      "open_threads_remaining": 0,
+      "top_factors": [
+        [
+          "Authority gradient suppression of dissent",
+          0.93,
+          0.92
+        ],
+        [
+          "Non-punitive near-miss reporting (ASRS)",
+          0.9,
+          0.9
+        ],
+        [
+          "Compliance theater vs psychological safety",
+          0.89,
+          0.88
+        ],
+        [
+          "Malpractice liability barrier in healthcare",
+          0.86,
+          0.85
+        ],
+        [
+          "Closed-loop communication and role clarity",
+          0.82,
+          0.88
+        ],
+        [
+          "Just-culture boundary calibration",
+          0.75,
+          0.65
+        ]
+      ],
+      "synthesis": "Aviation CRM vs surgical and software incident response centers on Authority gradient suppression of dissent, Non-punitive near-miss reporting (ASRS), Compliance theater vs psychological safety.",
+      "contradictions": [
+        "Just-culture boundary calibration"
+      ]
+    }
+  },
+  {
+    "group": "high-value",
+    "slug": "urban-transit-geometry-vs-biological-vascular-scaling",
+    "subject": "Urban transit geometry vs biological vascular scaling",
+    "elapsed_s": 0.0,
+    "rounds_executed": 4,
+    "report": {
+      "round": 4,
+      "base_angle_coverage": "19/52",
+      "questions_total": 24,
+      "questions_answered": 24,
+      "questions_pending": 0,
+      "factors_discovered": 6,
+      "avg_factor_confidence": 0.83,
+      "open_threads_remaining": 0,
+      "top_factors": [
+        [
+          "Political zoning lock-in vs physical optimization",
+          0.92,
+          0.9
+        ],
+        [
+          "Hierarchical branching vs grid/ring topology",
+          0.9,
+          0.88
+        ],
+        [
+          "Induced demand and mode-share equilibrium",
+          0.88,
+          0.9
+        ],
+        [
+          "Sublinear infrastructure scaling (beta ~ 0.85)",
+          0.86,
+          0.82
+        ],
+        [
+          "First/last-mile capillary bottleneck",
+          0.85,
+          0.87
+        ],
+        [
+          "Cross-cultural generality of urban scaling exponents",
+          0.74,
+          0.62
+        ]
+      ],
+      "synthesis": "Urban transit geometry vs biological vascular scaling centers on Political zoning lock-in vs physical optimization, Hierarchical branching vs grid/ring topology, Induced demand and mode-share equilibrium.",
+      "contradictions": [
+        "Cross-cultural generality of urban scaling exponents"
+      ]
+    }
+  },
+  {
+    "group": "high-value",
+    "slug": "reproducibility-and-incentive-failure-in-biomedical-research",
+    "subject": "Reproducibility and incentive failure in biomedical research",
+    "elapsed_s": 0.0,
+    "rounds_executed": 4,
+    "report": {
+      "round": 4,
+      "base_angle_coverage": "19/52",
+      "questions_total": 24,
+      "questions_answered": 24,
+      "questions_pending": 0,
+      "factors_discovered": 6,
+      "avg_factor_confidence": 0.85,
+      "open_threads_remaining": 0,
+      "top_factors": [
+        [
+          "Novelty-biased publication and grant incentives",
+          0.95,
+          0.94
+        ],
+        [
+          "Underpowered study design and p-hacking",
+          0.9,
+          0.9
+        ],
+        [
+          "Missing funding for independent replication",
+          0.88,
+          0.9
+        ],
+        [
+          "Uncontrolled biological & reagent variability",
+          0.86,
+          0.85
+        ],
+        [
+          "Prestige-metric feedback loop",
+          0.84,
+          0.88
+        ],
+        [
+          "Rigor vs exploratory speed trade-off",
+          0.78,
+          0.65
+        ]
+      ],
+      "synthesis": "Reproducibility and incentive failure in biomedical research centers on Novelty-biased publication and grant incentives, Underpowered study design and p-hacking, Missing funding for independent replication.",
+      "contradictions": [
+        "Rigor vs exploratory speed trade-off"
+      ]
+    }
+  },
+  {
+    "group": "high-value",
+    "slug": "technical-debt-as-an-economic-and-organizational-phenomenon",
+    "subject": "Technical debt as an economic and organizational phenomenon",
+    "elapsed_s": 0.0,
+    "rounds_executed": 4,
+    "report": {
+      "round": 4,
+      "base_angle_coverage": "19/52",
+      "questions_total": 24,
+      "questions_answered": 24,
+      "questions_pending": 0,
+      "factors_discovered": 6,
+      "avg_factor_confidence": 0.83,
+      "open_threads_remaining": 0,
+      "top_factors": [
+        [
+          "Deliberate time-to-market leverage vs accidental rot",
+          0.92,
+          0.9
+        ],
+        [
+          "Unpriced externality across team boundaries",
+          0.9,
+          0.88
+        ],
+        [
+          "Churn-coupled complexity hotspots",
+          0.88,
+          0.9
+        ],
+        [
+          "Turnover-driven amnesia",
+          0.84,
+          0.82
+        ],
+        [
+          "Overuse of debt metaphor for aesthetic rewrites",
+          0.82,
+          0.85
+        ],
+        [
+          "Lack of standard maintainability accounting",
+          0.78,
+          0.6
+        ]
+      ],
+      "synthesis": "Technical debt as an economic and organizational phenomenon centers on Deliberate time-to-market leverage vs accidental rot, Unpriced externality across team boundaries, Churn-coupled complexity hotspots.",
+      "contradictions": [
+        "Lack of standard maintainability accounting"
+      ]
+    }
+  },
+  {
+    "group": "high-value",
+    "slug": "the-last-mile-of-scientific-discovery-to-industrial-deployme",
+    "subject": "The last mile of scientific discovery to industrial deployment",
+    "elapsed_s": 0.0,
+    "rounds_executed": 2,
+    "report": {
+      "round": 2,
+      "base_angle_coverage": "9/52",
+      "questions_total": 12,
+      "questions_answered": 12,
+      "questions_pending": 0,
+      "factors_discovered": 6,
+      "avg_factor_confidence": 0.85,
+      "open_threads_remaining": 0,
+      "top_factors": [
+        [
+          "TRL 4\u20136 'valley of death' capital gap",
+          0.95,
+          0.92
+        ],
+        [
+          "Lab-to-fab yield and purity scaling failure",
+          0.9,
+          0.9
+        ],
+        [
+          "FOAK project-finance risk premium",
+          0.89,
+          0.88
+        ],
+        [
+          "Hero-metric optimization bias in academia",
+          0.87,
+          0.88
+        ],
+        [
+          "Incumbent capex inertia and qualification moats",
+          0.85,
+          0.86
+        ],
+        [
+          "Optimal policy lever for FOAK de-risking",
+          0.8,
+          0.65
+        ]
+      ],
+      "synthesis": "The last mile of scientific discovery to industrial deployment centers on TRL 4\u20136 'valley of death' capital gap, Lab-to-fab yield and purity scaling failure, FOAK project-finance risk premium.",
+      "contradictions": [
+        "Optimal policy lever for FOAK de-risking"
+      ]
+    }
+  },
+  {
+    "group": "high-value",
+    "slug": "attention-and-epistemic-quality-in-online-communities",
+    "subject": "Attention and epistemic quality in online communities",
+    "elapsed_s": 0.0,
+    "rounds_executed": 4,
+    "report": {
+      "round": 4,
+      "base_angle_coverage": "19/52",
+      "questions_total": 24,
+      "questions_answered": 24,
+      "questions_pending": 0,
+      "factors_discovered": 6,
+      "avg_factor_confidence": 0.83,
+      "open_threads_remaining": 0,
+      "top_factors": [
+        [
+          "Asymmetric production-vs-consumption cost (Eternal September)",
+          0.93,
+          0.92
+        ],
+        [
+          "Expert exodus / evaporative cooling",
+          0.91,
+          0.88
+        ],
+        [
+          "Ad-monetized engagement-algorithm misalignment",
+          0.89,
+          0.9
+        ],
+        [
+          "High-friction curation & domain-scoped norms",
+          0.87,
+          0.86
+        ],
+        [
+          "Scalable Sybil-resistant quality signaling",
+          0.83,
+          0.62
+        ],
+        [
+          "Epistemic gatekeeping vs echo-chamber stagnation",
+          0.82,
+          0.8
+        ]
+      ],
+      "synthesis": "Attention and epistemic quality in online communities centers on Asymmetric production-vs-consumption cost (Eternal September), Expert exodus / evaporative cooling, Ad-monetized engagement-algorithm misalignment.",
+      "contradictions": [
+        "Scalable Sybil-resistant quality signaling"
+      ]
+    }
+  }
+]

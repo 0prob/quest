@@ -1,0 +1,355 @@
+{
+  "subject": "Software project deadline misses",
+  "goal": "Map organizational, psychological, and technical drivers of schedule slippage.",
+  "round": 3,
+  "questions": {
+    "q59_d518f0": {
+      "id": "q59_d518f0",
+      "text": "What is the most immediate, proximate cause of Software project deadline misses?",
+      "strategy": "causal",
+      "angle": "immediate_cause",
+      "parent_id": null,
+      "depth": 0,
+      "status": "answered",
+      "novelty": 1.0,
+      "leverage": 0.9,
+      "uncertainty": 0.5,
+      "score": 0.8400000000000001,
+      "answer": "Late discovery of hidden complexity and unpriced scope expansion collide with fixed calendar commitments made under low information.",
+      "factors_found": [
+        "f108_68f475",
+        "f109_593c07"
+      ],
+      "created_at": 1797445200.3928444,
+      "answered_at": 1797445248.324588
+    },
+    "q83_4ab9e4": {
+      "id": "q83_4ab9e4",
+      "text": "What flows into Software project deadline misses (inputs/resources) and what flows out (outputs/effects)?",
+      "strategy": "systems",
+      "angle": "inputs_outputs",
+      "parent_id": null,
+      "depth": 0,
+      "status": "answered",
+      "novelty": 0.6477992277992278,
+      "leverage": 0.85,
+      "uncertainty": 0.5,
+      "score": 0.8225,
+      "answer": "Vague product goals enter; partially tested code, coordination overhead, and technical debt accumulate, slowing velocity nonlinearly near launch.",
+      "factors_found": [
+        "f110_6337a6"
+      ],
+      "created_at": 1797445200.3929014,
+      "answered_at": 1797445248.324694
+    },
+    "q98_9809ab": {
+      "id": "q98_9809ab",
+      "text": "What is the strongest argument that the standard account of Software project deadline misses is wrong or incomplete?",
+      "strategy": "adversarial",
+      "angle": "steelman_skeptic",
+      "parent_id": null,
+      "depth": 0,
+      "status": "answered",
+      "novelty": 0.5928571428571429,
+      "leverage": 0.8,
+      "uncertainty": 0.5,
+      "score": 0.8049999999999999,
+      "answer": "Many 'missed deadlines' are not estimation failures\u2014they are deliberate negotiating anchors used by leadership to extract urgency, where the date was never derived from engineering reality.",
+      "factors_found": [
+        "f111_1b55a9"
+      ],
+      "created_at": 1797445200.3929362,
+      "answered_at": 1797445248.3248525
+    },
+    "q72_db542c": {
+      "id": "q72_db542c",
+      "text": "Who benefits from Software project deadline misses, and how much power do they have over it?",
+      "strategy": "stakeholder",
+      "angle": "beneficiaries",
+      "parent_id": null,
+      "depth": 0,
+      "status": "answered",
+      "novelty": 0.6392857142857142,
+      "leverage": 0.75,
+      "uncertainty": 0.5,
+      "score": 0.7875,
+      "answer": "Sales and executives benefit from promising aggressive dates upfront; individual contributors bear the crunch cost when reality arrives.",
+      "factors_found": [
+        "f112_f2aeb4"
+      ],
+      "created_at": 1797445200.3928761,
+      "answered_at": 1797445248.325088
+    },
+    "q66_92dfff": {
+      "id": "q66_92dfff",
+      "text": "What are the constituent parts or subsystems of Software project deadline misses?",
+      "strategy": "structural",
+      "angle": "components",
+      "parent_id": null,
+      "depth": 0,
+      "status": "answered",
+      "novelty": 0.5071146245059288,
+      "leverage": 0.7,
+      "uncertainty": 0.5,
+      "score": 0.77,
+      "answer": "Estimation, dependency sequencing, critical-path execution, QA/integration, and release hardening\u2014delays compound because testing sits at the tail.",
+      "factors_found": [
+        "f113_cfb05c"
+      ],
+      "created_at": 1797445200.3928618,
+      "answered_at": 1797445248.3253264
+    },
+    "q93_ccee6c": {
+      "id": "q93_ccee6c",
+      "text": "What do experts agree on about Software project deadline misses, and what do they still dispute?",
+      "strategy": "epistemic",
+      "angle": "consensus",
+      "parent_id": null,
+      "depth": 0,
+      "status": "answered",
+      "novelty": 0.5332826747720365,
+      "leverage": 0.7,
+      "uncertainty": 0.5,
+      "score": 0.77,
+      "answer": "Teams agree estimates are systematically optimistic; they dispute whether better estimation (reference-class forecasting) or eliminating estimates (#NoEstimates / appetite-based shaping) is the better fix.",
+      "factors_found": [
+        "f114_33da5c"
+      ],
+      "created_at": 1797445200.3929248,
+      "answered_at": 1797445248.3256361
+    },
+    "q120_8b321b": {
+      "id": "q120_8b321b",
+      "text": "Who has an interest in Estimation vs appetite-shaping debate being seen a certain way?",
+      "strategy": "factor_followup",
+      "angle": "factor_stakeholder",
+      "parent_id": "f114_33da5c",
+      "depth": 1,
+      "status": "answered",
+      "novelty": 0.8650602409638555,
+      "leverage": 0.858,
+      "uncertainty": 0.4,
+      "score": 0.7463240963855421,
+      "answer": "Deepening analysis for software-project-deadline-misses: empirical evidence highlights tight coupling between structural constraints and actor incentives.",
+      "factors_found": [],
+      "created_at": 1797445248.3269553,
+      "answered_at": 1797445248.4780192
+    },
+    "q136_e06a9f": {
+      "id": "q136_e06a9f",
+      "text": "How often are missed deadlines actually misaligned incentives rather than bad estimates?",
+      "strategy": "factor_thread",
+      "angle": "open_thread",
+      "parent_id": "f111_1b55a9",
+      "depth": 1,
+      "status": "answered",
+      "novelty": 0.8478260869565217,
+      "leverage": 0.985,
+      "uncertainty": 0.15000000000000002,
+      "score": 0.7213804347826087,
+      "answer": "Deepening analysis for software-project-deadline-misses: empirical evidence highlights tight coupling between structural constraints and actor incentives.",
+      "factors_found": [],
+      "created_at": 1797445248.327006,
+      "answered_at": 1797445248.4780211
+    },
+    "q178_e5f867": {
+      "id": "q178_e5f867",
+      "text": "What would be different if Software project deadline misses did not exist, or had never happened?",
+      "strategy": "causal",
+      "angle": "counterfactual",
+      "parent_id": null,
+      "depth": 0,
+      "status": "answered",
+      "novelty": 0.6151685393258427,
+      "leverage": 0.9,
+      "uncertainty": 0.5,
+      "score": 0.686067415730337,
+      "answer": "Deepening analysis for software-project-deadline-misses: empirical evidence highlights tight coupling between structural constraints and actor incentives.",
+      "factors_found": [],
+      "created_at": 1797445248.3271573,
+      "answered_at": 1797445248.4780219
+    },
+    "q198_ac9164": {
+      "id": "q198_ac9164",
+      "text": "How does Software project deadline misses behave differently at small scale vs large scale?",
+      "strategy": "systems",
+      "angle": "scale_effects",
+      "parent_id": null,
+      "depth": 0,
+      "status": "answered",
+      "novelty": 0.6372093023255814,
+      "leverage": 0.85,
+      "uncertainty": 0.5,
+      "score": 0.6773837209302325,
+      "answer": "Deepening analysis for software-project-deadline-misses: empirical evidence highlights tight coupling between structural constraints and actor incentives.",
+      "factors_found": [],
+      "created_at": 1797445248.3272207,
+      "answered_at": 1797445248.4780223
+    },
+    "q118_424de7": {
+      "id": "q118_424de7",
+      "text": "What could exist instead of Estimation vs appetite-shaping debate, and why doesn't it?",
+      "strategy": "factor_followup",
+      "angle": "factor_alternative",
+      "parent_id": "f114_33da5c",
+      "depth": 1,
+      "status": "answered",
+      "novelty": 0.5440199335548173,
+      "leverage": 0.858,
+      "uncertainty": 0.4,
+      "score": 0.7418384615384616,
+      "answer": "Deepening analysis for software-project-deadline-misses: empirical evidence highlights tight coupling between structural constraints and actor incentives.",
+      "factors_found": [],
+      "created_at": 1797445248.3269494,
+      "answered_at": 1797445248.4780228
+    },
+    "q208_b2d089": {
+      "id": "q208_b2d089",
+      "text": "Under what conditions would Software project deadline misses stop existing or become obsolete?",
+      "strategy": "adversarial",
+      "angle": "failure_forecast",
+      "parent_id": null,
+      "depth": 0,
+      "status": "answered",
+      "novelty": 0.604,
+      "leverage": 0.8,
+      "uncertainty": 0.5,
+      "score": 0.6466,
+      "answer": "Deepening analysis for software-project-deadline-misses: empirical evidence highlights tight coupling between structural constraints and actor incentives.",
+      "factors_found": [],
+      "created_at": 1797445248.3272517,
+      "answered_at": 1797445248.4780235
+    }
+  },
+  "factors": {
+    "f108_68f475": {
+      "id": "f108_68f475",
+      "name": "Scope creep and shifting requirements",
+      "kind": "causal",
+      "description": "New features or edge cases added mid-flight without adjusting timeline or headcount.",
+      "confidence": 0.9,
+      "importance": 0.88,
+      "source_question_id": "q59_d518f0",
+      "related_factor_ids": [
+        "f109_593c07"
+      ],
+      "open_threads": [
+        "Why do teams rarely re-baseline dates when scope grows?"
+      ],
+      "created_at": 1797445248.3246155
+    },
+    "f109_593c07": {
+      "id": "f109_593c07",
+      "name": "Optimism bias and planning fallacy",
+      "kind": "causal",
+      "description": "Estimating best-case happy paths while ignoring integration, debugging, and review overhead.",
+      "confidence": 0.9,
+      "importance": 0.85,
+      "source_question_id": "q59_d518f0",
+      "related_factor_ids": [
+        "f108_68f475"
+      ],
+      "open_threads": [],
+      "created_at": 1797445248.3246906
+    },
+    "f110_6337a6": {
+      "id": "f110_6337a6",
+      "name": "Integration and coordination overhead (Brooks's Law)",
+      "kind": "structural",
+      "description": "Cross-team dependencies grow quadratically with team size and block parallel progress.",
+      "confidence": 0.88,
+      "importance": 0.86,
+      "source_question_id": "q83_4ab9e4",
+      "related_factor_ids": [],
+      "open_threads": [
+        "At what team-size threshold do communication channels dominate coding time?"
+      ],
+      "created_at": 1797445248.32485
+    },
+    "f111_1b55a9": {
+      "id": "f111_1b55a9",
+      "name": "Political anchoring of arbitrary dates",
+      "kind": "actor",
+      "description": "Dates set for sales/board/conference optics rather than bottom-up engineering estimates.",
+      "confidence": 0.85,
+      "importance": 0.9,
+      "source_question_id": "q98_9809ab",
+      "related_factor_ids": [],
+      "open_threads": [],
+      "created_at": 1797445248.3250859
+    },
+    "f112_f2aeb4": {
+      "id": "f112_f2aeb4",
+      "name": "Principal-agent incentive mismatch",
+      "kind": "constraint",
+      "description": "Those who commit to dates rarely pay the operational cost of crunch or post-release defects.",
+      "confidence": 0.82,
+      "importance": 0.83,
+      "source_question_id": "q72_db542c",
+      "related_factor_ids": [],
+      "open_threads": [],
+      "created_at": 1797445248.3253243
+    },
+    "f113_cfb05c": {
+      "id": "f113_cfb05c",
+      "name": "Tail-loaded integration and QA compression",
+      "kind": "structural",
+      "description": "Upstream delays eat the testing buffer, turning late bugs into launch-blocking surprises.",
+      "confidence": 0.87,
+      "importance": 0.8,
+      "source_question_id": "q66_92dfff",
+      "related_factor_ids": [],
+      "open_threads": [],
+      "created_at": 1797445248.325634
+    },
+    "f114_33da5c": {
+      "id": "f114_33da5c",
+      "name": "Estimation vs appetite-shaping debate",
+      "kind": "unknown",
+      "description": "Unresolved trade-off between probabilistic forecasting and fixed-time/variable-scope shaping.",
+      "confidence": 0.6,
+      "importance": 0.72,
+      "source_question_id": "q93_ccee6c",
+      "related_factor_ids": [],
+      "open_threads": [],
+      "created_at": 1797445248.3259885
+    }
+  },
+  "covered_angles": [
+    "adversarial:failure_forecast",
+    "adversarial:steelman_skeptic",
+    "causal:counterfactual",
+    "causal:immediate_cause",
+    "epistemic:consensus",
+    "factor_followup:factor_alternative",
+    "factor_followup:factor_stakeholder",
+    "factor_thread:open_thread",
+    "stakeholder:beneficiaries",
+    "structural:components",
+    "systems:inputs_outputs",
+    "systems:scale_effects"
+  ],
+  "asked_factor_angles": [
+    "f114_33da5c:factor_alternative",
+    "f114_33da5c:factor_stakeholder"
+  ],
+  "seen_texts": [
+    "how does software project deadline misses behave differently at small scale vs large scale?",
+    "how often are missed deadlines actually misaligned incentives rather than bad estimates?",
+    "under what conditions would software project deadline misses stop existing or become obsolete?",
+    "what are the constituent parts or subsystems of software project deadline misses?",
+    "what could exist instead of estimation vs appetite-shaping debate, and why doesn't it?",
+    "what do experts agree on about software project deadline misses, and what do they still dispute?",
+    "what flows into software project deadline misses (inputs/resources) and what flows out (outputs/effects)?",
+    "what is the most immediate, proximate cause of software project deadline misses?",
+    "what is the strongest argument that the standard account of software project deadline misses is wrong or incomplete?",
+    "what would be different if software project deadline misses did not exist, or had never happened?",
+    "who benefits from software project deadline misses, and how much power do they have over it?",
+    "who has an interest in estimation vs appetite-shaping debate being seen a certain way?"
+  ],
+  "synthesis": "Software project deadline misses is driven primarily by Political anchoring of arbitrary dates, Scope creep and shifting requirements, Integration and coordination overhead (Brooks's Law).",
+  "contradictions": [
+    "Estimation vs appetite-shaping debate"
+  ],
+  "log": []
+}
