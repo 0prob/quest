@@ -360,3 +360,26 @@ def test_web_ui_and_api_end_to_end(tmp_path, monkeypatch):
         server.server_close()
 
 
+def test_run_suite_script_offline(tmp_path, monkeypatch):
+    from scripts import run_suite
+
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    llm.set_provider(None)
+
+    runs_dir = str(tmp_path / "runs")
+    rc = run_suite.main([
+        "--group", "diagnostic",
+        "--subject", "bronze-age",
+        "--rounds", "2",
+        "--batch", "4",
+        "--runs-dir", runs_dir,
+    ])
+    assert rc == 0
+    assert (tmp_path / "runs" / "bronze-age-collapse.json").exists()
+    assert (tmp_path / "runs" / "suite-summary.md").exists()
+    assert (tmp_path / "runs" / "suite-summary.json").exists()
+
+
+
