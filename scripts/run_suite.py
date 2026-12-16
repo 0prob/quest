@@ -41,7 +41,7 @@ TOPICS: list[TopicSpec] = [
     ),
     TopicSpec(
         group="diagnostic",
-        subject="Why software projects miss deadlines",
+        subject="Software project deadline misses",
         goal="Map organizational, psychological, and technical drivers of schedule slippage.",
     ),
     TopicSpec(
@@ -51,7 +51,7 @@ TOPICS: list[TopicSpec] = [
     ),
     TopicSpec(
         group="diagnostic",
-        subject="What counts as reasoning in LLMs",
+        subject="LLM reasoning definitions and criteria",
         goal="Clarify competing definitions, benchmarks, and failure modes across cognitive science and ML.",
     ),
     TopicSpec(

@@ -97,10 +97,19 @@ def select_top(questions: list[Question], state: SubjectState, k: int) -> list[Q
         return []
     for q in questions:
         score_question(q, state)
-    ranked = sorted(questions, key=lambda q: q.score, reverse=True)
+    pool = [q for q in questions]
     batch_seen = set(state.seen_texts)
-    selected = []
-    for q in ranked:
+    strategy_counts: dict[str, int] = {}
+    selected: list[Question] = []
+
+    while pool and len(selected) < k:
+        # Penalize repeating the same strategy within a single batch so each round
+        # maintains breadth across strategies rather than monopolizing one.
+        pool.sort(
+            key=lambda q: q.score - 0.08 * strategy_counts.get(q.strategy, 0),
+            reverse=True,
+        )
+        q = pool.pop(0)
         nov = novelty_score(q.text, batch_seen)
         if nov < 0.15:
             q.status = "duplicate"
@@ -108,6 +117,5 @@ def select_top(questions: list[Question], state: SubjectState, k: int) -> list[Q
         q.novelty = nov
         selected.append(q)
         batch_seen.add(normalize(q.text))
-        if len(selected) >= k:
-            break
+        strategy_counts[q.strategy] = strategy_counts.get(q.strategy, 0) + 1
     return selected
