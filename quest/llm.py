@@ -15,6 +15,38 @@ import urllib.request
 from typing import Protocol
 
 MODEL = os.environ.get("QUEST_MODEL", "")
+CONFIG_PATH = os.path.expanduser("~/.config/quest/config.json")
+
+
+def load_config(path: str | None = None) -> dict:
+    p = path or CONFIG_PATH
+    if not os.path.exists(p):
+        return {}
+    try:
+        with open(p) as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def save_config(cfg: dict, path: str | None = None) -> str:
+    p = path or CONFIG_PATH
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w") as f:
+        json.dump(cfg, f, indent=2)
+    try:
+        os.chmod(p, 0o600)
+    except OSError:
+        pass
+    return p
+
+
+def _cfg_get(env_key: str, cfg_key: str, default: str = "") -> str:
+    val = os.environ.get(env_key, "").strip()
+    if val:
+        return val
+    return str(load_config().get(cfg_key, "") or "").strip() or default
 
 
 class LLMUnavailable(RuntimeError):
@@ -54,13 +86,13 @@ class AnthropicProvider:
     default_model = "claude-sonnet-5"
 
     def available(self) -> bool:
-        return bool(os.environ.get("ANTHROPIC_API_KEY"))
+        return bool(_cfg_get("ANTHROPIC_API_KEY", "anthropic_api_key"))
 
     def complete(self, system: str, user: str, max_tokens: int = 1200) -> str:
-        api_key = os.environ.get("ANTHROPIC_API_KEY")
+        api_key = _cfg_get("ANTHROPIC_API_KEY", "anthropic_api_key")
         if not api_key:
             raise LLMUnavailable("ANTHROPIC_API_KEY not set")
-        model = os.environ.get("QUEST_MODEL") or MODEL or self.default_model
+        model = _cfg_get("QUEST_MODEL", "model") or MODEL or self.default_model
         data = _post_json(
             "https://api.anthropic.com/v1/messages",
             headers={
@@ -83,14 +115,14 @@ class OpenAIProvider:
     default_model = "gpt-4o"
 
     def available(self) -> bool:
-        return bool(os.environ.get("OPENAI_API_KEY"))
+        return bool(_cfg_get("OPENAI_API_KEY", "openai_api_key"))
 
     def complete(self, system: str, user: str, max_tokens: int = 1200) -> str:
-        api_key = os.environ.get("OPENAI_API_KEY")
+        api_key = _cfg_get("OPENAI_API_KEY", "openai_api_key")
         if not api_key:
             raise LLMUnavailable("OPENAI_API_KEY not set")
-        base_url = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-        model = os.environ.get("QUEST_MODEL") or MODEL or self.default_model
+        base_url = (_cfg_get("OPENAI_BASE_URL", "openai_base_url", "https://api.openai.com/v1")).rstrip("/")
+        model = _cfg_get("QUEST_MODEL", "model") or MODEL or self.default_model
         data = _post_json(
             f"{base_url}/chat/completions",
             headers={
@@ -116,13 +148,13 @@ class GeminiProvider:
     default_model = "gemini-2.5-flash"
 
     def available(self) -> bool:
-        return bool(os.environ.get("GEMINI_API_KEY"))
+        return bool(_cfg_get("GEMINI_API_KEY", "gemini_api_key"))
 
     def complete(self, system: str, user: str, max_tokens: int = 1200) -> str:
-        api_key = os.environ.get("GEMINI_API_KEY")
+        api_key = _cfg_get("GEMINI_API_KEY", "gemini_api_key")
         if not api_key:
             raise LLMUnavailable("GEMINI_API_KEY not set")
-        model = os.environ.get("QUEST_MODEL") or MODEL or self.default_model
+        model = _cfg_get("QUEST_MODEL", "model") or MODEL or self.default_model
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
         data = _post_json(
             url,
@@ -158,8 +190,8 @@ def set_provider(provider: LLMProvider | None) -> None:
 def get_provider() -> LLMProvider:
     if _custom_provider is not None:
         return _custom_provider
-    explicit = os.environ.get("QUEST_PROVIDER", "").strip().lower()
-    if explicit:
+    explicit = _cfg_get("QUEST_PROVIDER", "provider").lower()
+    if explicit and explicit != "auto":
         cls = _PROVIDERS.get(explicit)
         if not cls:
             raise LLMUnavailable(f"Unknown QUEST_PROVIDER: {explicit}")

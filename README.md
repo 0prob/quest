@@ -28,7 +28,7 @@ python3 -m quest answer "coffee's popularity" <qid> --text "..." --factor "Caffe
 
 ## LLM Providers
 
-The core engine and CLI require no external packages and auto-detect any configured API key (the native desktop UI uses `PyQt6`):
+The core engine and CLI require no external packages and auto-detect any configured API key (from environment variables or `~/.config/quest/config.json`, configurable in the desktop UI via **Configure AI**):
 
 - `ANTHROPIC_API_KEY` (`QUEST_PROVIDER=anthropic`)
 - `OPENAI_API_KEY` (`QUEST_PROVIDER=openai`, optional `OPENAI_BASE_URL` for compatible endpoints)

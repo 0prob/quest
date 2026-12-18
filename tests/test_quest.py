@@ -280,7 +280,7 @@ def test_covered_angles_pending_drain_context_and_synthesis(tmp_path, monkeypatc
     assert len(state.asked_factor_angles) > 0
 
 
-def test_pluggable_llm_providers(monkeypatch):
+def test_pluggable_llm_providers(tmp_path, monkeypatch):
     class DummyProvider:
         def available(self) -> bool:
             return True
@@ -304,12 +304,24 @@ def test_pluggable_llm_providers(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "gem-test")
     assert isinstance(llm.get_provider(), llm.GeminiProvider)
 
+    # Persistent XDG config fallback when env vars are unset
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("QUEST_PROVIDER", raising=False)
+    cfg_path = str(tmp_path / "quest-config.json")
+    monkeypatch.setattr(llm, "CONFIG_PATH", cfg_path)
+    llm.save_config({"provider": "openai", "openai_api_key": "sk-saved"})
+    assert llm.available() is True
+    assert isinstance(llm.get_provider(), llm.OpenAIProvider)
+
 
 def test_native_desktop_ui_end_to_end(tmp_path, monkeypatch):
     monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr(llm, "CONFIG_PATH", str(tmp_path / "empty-config.json"))
     llm.set_provider(None)
 
     from PyQt6.QtWidgets import QApplication
@@ -327,22 +339,28 @@ def test_native_desktop_ui_end_to_end(tmp_path, monkeypatch):
     assert slug == "urban-rail"
     assert win.subject_list.count() == 1
 
-    # Run 1 offline round via worker synchronously
+    # Run 1 offline round via worker and trigger _on_round_done auto-navigation
     worker = ui.RoundWorker(win.current_state, batch_size=3, runs_dir=runs_dir)
     worker.run()
-    win.refresh_subjects(select_slug=slug)
+    win._on_round_done({"selected": 3, "answered": 0, "failed": 0})
     assert len(win.current_state.questions) == 3
+    assert win.tabs.currentIndex() == 1
 
     qid = next(iter(win.current_state.questions))
     win.save_manual_answer(qid, "Tunneling costs dominate", "Tunneling cost", "constraint")
     assert win.current_state.questions[qid].status == "answered"
     assert len(win.current_state.factors) == 1
 
-    # Exercise painting/resizing of FactorGraphWidget and tab switching
-    win.tabs.setCurrentIndex(1)
-    win.factor_graph.resize(600, 260)
-    win.factor_graph.repaint()
+    # Exercise Overview, Questions, Coverage & Graph tabs + SettingsDialog
+    win.tabs.setCurrentIndex(0)
     win.tabs.setCurrentIndex(2)
+    win.factor_graph.resize(600, 230)
+    win.factor_graph.repaint()
+    dlg = ui.SettingsDialog(win, config_path=str(tmp_path / "ui-cfg.json"))
+    dlg.provider_combo.setCurrentText("openai")
+    dlg.openai_edit.setText("sk-ui-test")
+    dlg._save_and_accept()
+    assert llm.load_config(str(tmp_path / "ui-cfg.json"))["openai_api_key"] == "sk-ui-test"
     app.processEvents()
     win.close()
 
