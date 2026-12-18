@@ -362,6 +362,13 @@ def test_native_desktop_ui_end_to_end(tmp_path, monkeypatch):
     dlg._save_and_accept()
     assert llm.load_config(str(tmp_path / "ui-cfg.json"))["openai_api_key"] == "sk-ui-test"
 
+    # Delete key shortcut calls delete_subject on selected item
+    called = []
+    monkeypatch.setattr(win, "delete_subject", lambda s, confirm=True: called.append((s, confirm)) or True)
+    win._delete_selected_subject()
+    assert called == [(slug, True)]
+    monkeypatch.undo()
+
     # Delete topic updates list and clears workspace when last topic is removed
     assert win.delete_subject(slug, confirm=False) is True
     assert win.subject_list.count() == 0

@@ -8,7 +8,7 @@ import time
 from typing import Optional
 
 from PyQt6.QtCore import Qt, QThread, pyqtSignal
-from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPen
+from PyQt6.QtGui import QColor, QFont, QIcon, QKeySequence, QPainter, QPen, QShortcut
 from PyQt6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -457,6 +457,9 @@ class QuestWindow(QMainWindow):
         self.subject_list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.subject_list.customContextMenuRequested.connect(self._on_subject_context_menu)
         self.subject_list.itemSelectionChanged.connect(self._on_subject_selected)
+        self.delete_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Delete), self.subject_list)
+        self.delete_shortcut.setContext(Qt.ShortcutContext.WidgetShortcut)
+        self.delete_shortcut.activated.connect(self._delete_selected_subject)
         sb_layout.addWidget(self.subject_list, 1)
 
         self.settings_btn = QPushButton()
@@ -649,6 +652,12 @@ class QuestWindow(QMainWindow):
         self._clear_layout(self.q_list_layout)
         self.factor_graph.set_factors([])
         self._clear_layout(self.m_grid)
+
+    def _delete_selected_subject(self) -> None:
+        item = self.subject_list.currentItem()
+        if not item:
+            return
+        self.delete_subject(item.data(Qt.ItemDataRole.UserRole), confirm=True)
 
     def _on_subject_context_menu(self, pos) -> None:
         item = self.subject_list.itemAt(pos)
