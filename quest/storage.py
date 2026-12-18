@@ -57,3 +57,11 @@ def list_runs(root: str = "runs") -> list[str]:
         f[:-5] for f in os.listdir(root)
         if f.endswith(".json") and not f.startswith(".tmp_") and f != "suite-summary.json"
     )
+
+
+def delete(slug: str, root: str = "runs") -> bool:
+    p = os.path.join(root, f"{slug}.json")
+    if os.path.exists(p):
+        os.unlink(p)
+        return True
+    return False

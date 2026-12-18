@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QMainWindow,
+    QMenu,
     QMessageBox,
     QPlainTextEdit,
     QProgressBar,
@@ -453,6 +454,8 @@ class QuestWindow(QMainWindow):
         sb_layout.addWidget(self.new_btn)
 
         self.subject_list = QListWidget()
+        self.subject_list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.subject_list.customContextMenuRequested.connect(self._on_subject_context_menu)
         self.subject_list.itemSelectionChanged.connect(self._on_subject_selected)
         sb_layout.addWidget(self.subject_list, 1)
 
@@ -626,11 +629,58 @@ class QuestWindow(QMainWindow):
         if not self.current_slug:
             self.current_state = None
             self.run_btn.setEnabled(False)
+            self._clear_workspace()
             return
         self.current_state = storage.load(self.current_slug, root=self.runs_dir)
         self.run_btn.setEnabled(self.current_state is not None)
         if self.current_state:
             self._render_all()
+        else:
+            self._clear_workspace()
+
+    def _clear_workspace(self) -> None:
+        self.subject_title.setText("Select or create a topic")
+        self.subject_goal.setText("")
+        self.progress_bar.setValue(0)
+        self.progress_lbl.setText("No topic selected")
+        self.tabs.setTabText(0, "Overview")
+        self.tabs.setTabText(1, "Questions")
+        self._clear_layout(self.ov_layout)
+        self._clear_layout(self.q_list_layout)
+        self.factor_graph.set_factors([])
+        self._clear_layout(self.m_grid)
+
+    def _on_subject_context_menu(self, pos) -> None:
+        item = self.subject_list.itemAt(pos)
+        if not item:
+            return
+        slug = item.data(Qt.ItemDataRole.UserRole)
+        menu = QMenu(self)
+        delete_action = menu.addAction("Delete Topic")
+        chosen = menu.exec(self.subject_list.viewport().mapToGlobal(pos))
+        if chosen == delete_action:
+            self.delete_subject(slug, confirm=True)
+
+    def delete_subject(self, slug: str, confirm: bool = True) -> bool:
+        st = storage.load(slug, root=self.runs_dir)
+        label = st.subject if st else slug
+        if confirm:
+            ans = QMessageBox.question(
+                self,
+                "Delete Topic",
+                f"Delete '{label}' and its saved research data?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if ans != QMessageBox.StandardButton.Yes:
+                return False
+        removed = storage.delete(slug, root=self.runs_dir)
+        if self.current_slug == slug:
+            self.current_slug = None
+            self.current_state = None
+            self.selected_factor_id = None
+        self.refresh_subjects()
+        return removed
 
     def _render_all(self) -> None:
         st = self.current_state

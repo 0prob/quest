@@ -361,6 +361,13 @@ def test_native_desktop_ui_end_to_end(tmp_path, monkeypatch):
     dlg.openai_edit.setText("sk-ui-test")
     dlg._save_and_accept()
     assert llm.load_config(str(tmp_path / "ui-cfg.json"))["openai_api_key"] == "sk-ui-test"
+
+    # Delete topic updates list and clears workspace when last topic is removed
+    assert win.delete_subject(slug, confirm=False) is True
+    assert win.subject_list.count() == 0
+    assert win.current_state is None
+    assert storage.load(slug, root=runs_dir) is None
+
     app.processEvents()
     win.close()
 
