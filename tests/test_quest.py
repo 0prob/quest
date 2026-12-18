@@ -317,6 +317,10 @@ def test_native_desktop_ui_end_to_end(tmp_path, monkeypatch):
 
     app = QApplication.instance() or QApplication([])
     runs_dir = str(tmp_path / "runs")
+    os.makedirs(runs_dir, exist_ok=True)
+    # Non-subject JSON files like suite-summary.json must not crash UI startup
+    with open(os.path.join(runs_dir, "suite-summary.json"), "w") as f:
+        json.dump([{"subject": "x"}], f)
     win = ui.QuestWindow(runs_dir=runs_dir)
 
     slug = win.create_subject("urban rail", "cost drivers")

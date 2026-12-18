@@ -36,7 +36,10 @@ def load(slug: str, root: str = "runs") -> SubjectState | None:
     if not os.path.exists(p):
         return None
     with open(p) as f:
-        return SubjectState.from_dict(json.load(f))
+        data = json.load(f)
+    if not isinstance(data, dict) or "subject" not in data or "goal" not in data:
+        return None
+    return SubjectState.from_dict(data)
 
 
 def load_or_create(subject: str, goal: str, root: str = "runs") -> SubjectState:
@@ -52,5 +55,5 @@ def list_runs(root: str = "runs") -> list[str]:
         return []
     return sorted(
         f[:-5] for f in os.listdir(root)
-        if f.endswith(".json") and not f.startswith(".tmp_")
+        if f.endswith(".json") and not f.startswith(".tmp_") and f != "suite-summary.json"
     )
