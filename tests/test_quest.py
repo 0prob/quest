@@ -338,6 +338,7 @@ def test_native_desktop_ui_end_to_end(tmp_path, monkeypatch):
     slug = win.create_subject("urban rail", "cost drivers")
     assert slug == "urban-rail"
     assert win.subject_list.count() == 1
+    assert win.width() >= 1200
 
     # Run 1 offline round via worker and trigger _on_round_done auto-navigation
     worker = ui.RoundWorker(win.current_state, batch_size=3, runs_dir=runs_dir)

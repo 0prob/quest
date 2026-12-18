@@ -430,17 +430,16 @@ class QuestWindow(QMainWindow):
         self.setWindowTitle("Quest — Research Explorer")
         if os.path.exists(_ICON_PATH):
             self.setWindowIcon(QIcon(_ICON_PATH))
-        self.resize(1180, 780)
         self.setStyleSheet(STYLESHEET)
 
-        splitter = QSplitter(Qt.Orientation.Horizontal)
-        self.setCentralWidget(splitter)
+        self.splitter = QSplitter(Qt.Orientation.Horizontal)
+        self.setCentralWidget(self.splitter)
 
         # ---- Left Sidebar ----
-        sidebar = QFrame()
-        sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(265)
-        sb_layout = QVBoxLayout(sidebar)
+        self.sidebar = QFrame()
+        self.sidebar.setObjectName("sidebar")
+        self.sidebar.setMinimumWidth(300)
+        sb_layout = QVBoxLayout(self.sidebar)
         sb_layout.setContentsMargins(12, 14, 12, 14)
         sb_layout.setSpacing(10)
 
@@ -454,6 +453,8 @@ class QuestWindow(QMainWindow):
         sb_layout.addWidget(self.new_btn)
 
         self.subject_list = QListWidget()
+        self.subject_list.setWordWrap(True)
+        self.subject_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.subject_list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.subject_list.customContextMenuRequested.connect(self._on_subject_context_menu)
         self.subject_list.itemSelectionChanged.connect(self._on_subject_selected)
@@ -466,7 +467,7 @@ class QuestWindow(QMainWindow):
         self.settings_btn.clicked.connect(self.open_settings_dialog)
         sb_layout.addWidget(self.settings_btn)
 
-        splitter.addWidget(sidebar)
+        self.splitter.addWidget(self.sidebar)
 
         # ---- Right Main Area ----
         main = QWidget()
@@ -479,6 +480,7 @@ class QuestWindow(QMainWindow):
         title_col = QVBoxLayout()
         self.subject_title = QLabel("Select or create a topic")
         self.subject_title.setStyleSheet("font-size: 21px; font-weight: 700;")
+        self.subject_title.setWordWrap(True)
         self.subject_goal = QLabel("")
         self.subject_goal.setStyleSheet("color: #8b9bb4;")
         self.subject_goal.setWordWrap(True)
@@ -578,10 +580,30 @@ class QuestWindow(QMainWindow):
         cg_layout.addWidget(self.m_scroll, 1)
         self.tabs.addTab(cg_tab, "Coverage & Graph")
 
-        splitter.addWidget(main)
-        splitter.setStretchFactor(1, 1)
+        self.splitter.addWidget(main)
+        self.splitter.setStretchFactor(1, 1)
 
         self.refresh_subjects()
+        self._fit_window_to_topics()
+
+    def _fit_window_to_topics(self) -> None:
+        fm = self.subject_list.fontMetrics()
+        max_w = 0
+        for i in range(self.subject_list.count()):
+            text = self.subject_list.item(i).text()
+            for line in text.splitlines():
+                max_w = max(max_w, fm.horizontalAdvance(line))
+        sidebar_w = max(300, min(max_w + 64, 540))
+        self.sidebar.setMinimumWidth(min(sidebar_w, 340))
+        target_w = sidebar_w + 900
+        target_h = 820
+        screen = QApplication.primaryScreen()
+        if screen is not None:
+            avail = screen.availableGeometry()
+            target_w = min(target_w, max(960, avail.width() - 40))
+            target_h = min(target_h, max(680, avail.height() - 40))
+        self.resize(target_w, target_h)
+        self.splitter.setSizes([sidebar_w, max(600, target_w - sidebar_w)])
 
     def _update_llm_badge(self) -> None:
         avail, text = _provider_label()
