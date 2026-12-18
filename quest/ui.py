@@ -32,6 +32,7 @@ from PyQt6.QtWidgets import (
     QSpinBox,
     QSplitter,
     QTabWidget,
+    QToolTip,
     QVBoxLayout,
     QWidget,
 )
@@ -177,27 +178,55 @@ def _provider_label() -> tuple[bool, str]:
     return avail, (f"AI Ready ({name})" if avail else "Manual Mode · Configure AI")
 
 
+_KIND_COLORS = {
+    "causal": "#3b82f6",
+    "structural": "#14b8a6",
+    "actor": "#a78bfa",
+    "constraint": "#f87171",
+    "consequence": "#34d399",
+    "analogy": "#f472b6",
+    "unknown": "#94a3b8",
+}
+
+
 class RoundWorker(QThread):
+    question_started = pyqtSignal(str)
+    question_answered = pyqtSignal(str, str, list, list)
+    question_failed = pyqtSignal(str, str)
     finished_round = pyqtSignal(dict)
     failed_round = pyqtSignal(str)
 
-    def __init__(self, state: SubjectState, batch_size: int, runs_dir: str):
+    def __init__(self, state: SubjectState, questions: list[Question], runs_dir: str):
         super().__init__()
         self.state = state
-        self.batch_size = batch_size
+        self.questions = questions
         self.runs_dir = runs_dir
 
     def run(self) -> None:
-        orig_save = storage.save
-        if self.runs_dir != "runs":
-            storage.save = lambda s, root=self.runs_dir: orig_save(s, root=self.runs_dir)
+        answered, failed = 0, 0
         try:
-            result = engine.run_round(self.state, batch_size=self.batch_size)
-            self.finished_round.emit(result)
+            for q in self.questions:
+                self.question_started.emit(q.id)
+                ctx = engine._build_context_block(self.state, q)
+                try:
+                    answer, factors, updates = engine._answer_with_context(
+                        self.state.subject, self.state.goal, q, ctx
+                    )
+                    self.question_answered.emit(q.id, answer, factors, updates)
+                    answered += 1
+                except llm.LLMUnavailable as exc:
+                    self.question_failed.emit(q.id, str(exc))
+                    failed += 1
+            if answered > 0:
+                try:
+                    engine.synthesize(self.state)
+                except llm.LLMUnavailable:
+                    pass
+            self.finished_round.emit(
+                {"selected": len(self.questions), "answered": answered, "failed": failed}
+            )
         except Exception as exc:  # pragma: no cover
             self.failed_round.emit(str(exc))
-        finally:
-            storage.save = orig_save
 
 
 class NewTopicDialog(QDialog):
@@ -332,13 +361,14 @@ class FactorGraphWidget(QWidget):
 
     def __init__(self, parent: Optional[QWidget] = None):
         super().__init__(parent)
-        self.setMinimumHeight(230)
+        self.setMinimumHeight(320)
+        self.setMouseTracking(True)
         self._factors: list[Factor] = []
         self._positions: dict[str, tuple[float, float, float]] = {}
         self._selected_id: Optional[str] = None
 
     def set_factors(self, factors: list[Factor], selected_id: Optional[str] = None) -> None:
-        self._factors = sorted(factors, key=lambda f: f.importance, reverse=True)[:18]
+        self._factors = sorted(factors, key=lambda f: f.importance, reverse=True)[:16]
         self._selected_id = selected_id
         self.update()
 
@@ -347,11 +377,11 @@ class FactorGraphWidget(QWidget):
         n = len(self._factors)
         if n == 0:
             return pos
-        w = max(200, self.width())
-        h = max(170, self.height())
-        cx, cy = w / 2.0, h / 2.0
-        rx = max(60.0, w * 0.37)
-        ry = max(45.0, h * 0.32)
+        w = max(320, self.width())
+        h = max(240, self.height())
+        cx, cy = w / 2.0, h / 2.0 - 8.0
+        rx = max(90.0, w * 0.37)
+        ry = max(70.0, h * 0.33)
         for idx, f in enumerate(self._factors):
             angle = (2.0 * math.pi * idx) / n - math.pi / 2.0
             r = 8.0 + f.importance * 9.0
@@ -388,7 +418,7 @@ class FactorGraphWidget(QWidget):
                     or self._selected_id == other
                 )
                 color = QColor("#60a5fa") if active else QColor("#243047")
-                color.setAlpha(170 if active else 70)
+                color.setAlpha(180 if active else 65)
                 painter.setPen(QPen(color, 1.5))
                 painter.drawLine(int(x1), int(y1), int(x2), int(y2))
 
@@ -398,13 +428,36 @@ class FactorGraphWidget(QWidget):
         for f in self._factors:
             x, y, r = self._positions[f.id]
             is_sel = self._selected_id == f.id
-            fill = QColor("#fbbf24") if is_sel else QColor("#3b82f6")
+            fill = QColor(_KIND_COLORS.get(f.kind, "#3b82f6"))
             painter.setBrush(fill)
-            painter.setPen(QPen(QColor("#0b0f17"), 2))
+            border_pen = QPen(QColor("#fbbf24"), 3) if is_sel else QPen(QColor("#0b0f17"), 2)
+            painter.setPen(border_pen)
             painter.drawEllipse(int(x - r), int(y - r), int(2 * r), int(2 * r))
-            painter.setPen(QColor("#cfd9e8"))
-            label = f.name[:22] + ("…" if len(f.name) > 22 else "")
-            painter.drawText(int(x - 75), int(y + r + 4), 150, 18, Qt.AlignmentFlag.AlignHCenter, label)
+            painter.setPen(QColor("#e5ecf6") if is_sel else QColor("#cfd9e8"))
+            painter.drawText(
+                int(x - 90),
+                int(y + r + 3),
+                180,
+                34,
+                int(Qt.AlignmentFlag.AlignHCenter | Qt.TextFlag.TextWordWrap),
+                f.name,
+            )
+
+    def mouseMoveEvent(self, event) -> None:  # noqa: N802
+        px = event.position().x()
+        py = event.position().y()
+        for f in self._factors:
+            if f.id not in self._positions:
+                continue
+            x, y, r = self._positions[f.id]
+            if (px - x) ** 2 + (py - y) ** 2 <= (r + 6) ** 2:
+                QToolTip.showText(
+                    event.globalPosition().toPoint(),
+                    f"{f.name} [{_human_label(f.kind)}]\nConfidence: {int(f.confidence * 100)}% · Importance: {int(f.importance * 100)}%",
+                    self,
+                )
+                return
+        QToolTip.hideText()
 
     def mousePressEvent(self, event) -> None:  # noqa: N802
         px = event.position().x()
@@ -418,6 +471,71 @@ class FactorGraphWidget(QWidget):
                 return
 
 
+class ClickableFactorCard(QFrame):
+    toggled = pyqtSignal(str, bool)
+
+    def __init__(self, factor: Factor, state: SubjectState, expanded: bool, highlighted: bool, parent: Optional[QWidget] = None):
+        super().__init__(parent)
+        self.factor_id = factor.id
+        self.expanded = expanded
+        self.setObjectName("card")
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        if highlighted:
+            self.setStyleSheet("QFrame#card { border: 1px solid #fbbf24; }")
+
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(12, 10, 12, 10)
+        lay.setSpacing(6)
+
+        conf_txt, conf_col = _confidence_label(factor.confidence)
+        arrow = "▾" if expanded else "▸"
+        self.header_lbl = QLabel(
+            f"<b>{arrow}  {factor.name}</b> &nbsp; <span style='color:#8b9bb4;'>[{_human_label(factor.kind)}]</span>"
+            f" &nbsp; <span style='color:{conf_col};'>Confidence: {conf_txt}</span>"
+        )
+        self.header_lbl.setWordWrap(True)
+        lay.addWidget(self.header_lbl)
+
+        self.body_widget = QWidget()
+        body_lay = QVBoxLayout(self.body_widget)
+        body_lay.setContentsMargins(14, 2, 0, 2)
+        body_lay.setSpacing(4)
+
+        desc = QLabel(factor.description or "No summary recorded yet.")
+        desc.setWordWrap(True)
+        desc.setStyleSheet("color: #cfd9e8;")
+        body_lay.addWidget(desc)
+
+        if factor.related_factor_ids:
+            rel_names = [state.factors[rid].name for rid in factor.related_factor_ids if rid in state.factors]
+            if rel_names:
+                rel = QLabel("Connected to: " + ", ".join(rel_names))
+                rel.setWordWrap(True)
+                rel.setStyleSheet("color: #60a5fa; font-size: 12px;")
+                body_lay.addWidget(rel)
+
+        if factor.open_threads:
+            ot = QLabel("Next to explore: " + "  ·  ".join(factor.open_threads))
+            ot.setWordWrap(True)
+            ot.setStyleSheet("color: #fbbf24; font-size: 12px;")
+            body_lay.addWidget(ot)
+
+        self.body_widget.setVisible(expanded)
+        lay.addWidget(self.body_widget)
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.expanded = not self.expanded
+            self.body_widget.setVisible(self.expanded)
+            txt = self.header_lbl.text()
+            if self.expanded:
+                self.header_lbl.setText(txt.replace("▸", "▾", 1))
+            else:
+                self.header_lbl.setText(txt.replace("▾", "▸", 1))
+            self.toggled.emit(self.factor_id, self.expanded)
+        super().mousePressEvent(event)
+
+
 class QuestWindow(QMainWindow):
     def __init__(self, runs_dir: str = "runs"):
         super().__init__()
@@ -425,6 +543,9 @@ class QuestWindow(QMainWindow):
         self.current_slug: Optional[str] = None
         self.current_state: Optional[SubjectState] = None
         self.selected_factor_id: Optional[str] = None
+        self.expanded_factor_ids: set[str] = set()
+        self.answering_qid: Optional[str] = None
+        self._question_cards: dict[str, QFrame] = {}
         self._worker: Optional[RoundWorker] = None
 
         self.setWindowTitle("Quest — Research Explorer")
@@ -505,10 +626,14 @@ class QuestWindow(QMainWindow):
         prog_row = QHBoxLayout()
         self.progress_lbl = QLabel("No topic selected")
         self.progress_lbl.setStyleSheet("color: #8b9bb4; font-size: 12px;")
+        self.progress_lbl.setToolTip(
+            "% explored = percentage of the 52 base research angles (across 10 strategies) with at least one answered question"
+        )
         self.progress_bar = QProgressBar()
         self.progress_bar.setRange(0, 100)
         self.progress_bar.setTextVisible(False)
         self.progress_bar.setFixedWidth(180)
+        self.progress_bar.setToolTip(self.progress_lbl.toolTip())
         prog_row.addWidget(self.progress_lbl, 1)
         prog_row.addWidget(self.progress_bar)
         main_layout.addLayout(prog_row)
@@ -563,13 +688,48 @@ class QuestWindow(QMainWindow):
         cg_tab = QWidget()
         cg_layout = QVBoxLayout(cg_tab)
         cg_layout.setContentsMargins(10, 10, 10, 10)
+        cg_splitter = QSplitter(Qt.Orientation.Vertical)
+
+        graph_pane = QWidget()
+        gp_lay = QVBoxLayout(graph_pane)
+        gp_lay.setContentsMargins(0, 0, 0, 6)
+        gp_lay.setSpacing(6)
+
+        kind_legend = QLabel(
+            "Insights Graph (click a node to inspect):  "
+            + "  ".join(
+                f"<span style='color:{col};'>● {_human_label(k)}</span>"
+                for k, col in _KIND_COLORS.items()
+            )
+        )
+        kind_legend.setWordWrap(True)
+        kind_legend.setStyleSheet("font-size: 11px; color: #8b9bb4;")
+        gp_lay.addWidget(kind_legend)
+
         self.factor_graph = FactorGraphWidget()
         self.factor_graph.factor_selected.connect(self._on_graph_factor_selected)
-        cg_layout.addWidget(self.factor_graph)
+        gp_lay.addWidget(self.factor_graph, 1)
 
-        legend = QLabel("Coverage Map:  <span style='color:#34d399;'>● Explored</span>  &nbsp; <span style='color:#fbbf24;'>◐ Queued</span>  &nbsp; <span style='color:#8b9bb4;'>○ Remaining</span>")
-        legend.setStyleSheet("font-size: 12px; padding: 4px 2px;")
-        cg_layout.addWidget(legend)
+        self.graph_detail_lbl = QLabel("Click any node above to view its full explanation and connections.")
+        self.graph_detail_lbl.setWordWrap(True)
+        self.graph_detail_lbl.setStyleSheet(
+            "background-color: #111827; border: 1px solid #243047; border-radius: 6px; padding: 8px 10px; color: #cfd9e8;"
+        )
+        gp_lay.addWidget(self.graph_detail_lbl)
+        cg_splitter.addWidget(graph_pane)
+
+        cov_pane = QWidget()
+        cp_lay = QVBoxLayout(cov_pane)
+        cp_lay.setContentsMargins(0, 6, 0, 0)
+        cp_lay.setSpacing(6)
+        legend = QLabel(
+            "52-Angle Coverage Map:  "
+            "<span style='color:#34d399;'>● Explored</span>  &nbsp; "
+            "<span style='color:#fbbf24;'>◐ Queued</span>  &nbsp; "
+            "<span style='color:#8b9bb4;'>○ Remaining</span>"
+        )
+        legend.setStyleSheet("font-size: 12px; padding: 2px;")
+        cp_lay.addWidget(legend)
 
         self.m_scroll = QScrollArea()
         self.m_scroll.setWidgetResizable(True)
@@ -577,7 +737,11 @@ class QuestWindow(QMainWindow):
         self.m_grid = QGridLayout(self.m_container)
         self.m_grid.setAlignment(Qt.AlignmentFlag.AlignTop)
         self.m_scroll.setWidget(self.m_container)
-        cg_layout.addWidget(self.m_scroll, 1)
+        cp_lay.addWidget(self.m_scroll, 1)
+        cg_splitter.addWidget(cov_pane)
+        cg_splitter.setSizes([380, 260])
+
+        cg_layout.addWidget(cg_splitter)
         self.tabs.addTab(cg_tab, "Coverage & Graph")
 
         self.splitter.addWidget(main)
@@ -789,35 +953,24 @@ class QuestWindow(QMainWindow):
             return
 
         for f in factors:
-            card = QFrame()
-            card.setObjectName("card")
-            if self.selected_factor_id == f.id:
-                card.setStyleSheet("QFrame#card { border: 1px solid #fbbf24; }")
-            lay = QVBoxLayout(card)
-            lay.setContentsMargins(12, 10, 12, 10)
-            lay.setSpacing(5)
-
-            conf_txt, conf_col = _confidence_label(f.confidence)
-            head = QLabel(
-                f"<b>{f.name}</b> &nbsp; <span style='color:#8b9bb4;'>[{_human_label(f.kind)}]</span>"
-                f" &nbsp; <span style='color:{conf_col};'>Confidence: {conf_txt}</span>"
+            card = ClickableFactorCard(
+                f,
+                st,
+                expanded=(f.id in self.expanded_factor_ids),
+                highlighted=(self.selected_factor_id == f.id),
             )
-            head.setWordWrap(True)
-            desc = QLabel(f.description)
-            desc.setWordWrap(True)
-            desc.setStyleSheet("color: #cfd9e8;")
-            lay.addWidget(head)
-            lay.addWidget(desc)
-
-            if f.open_threads:
-                ot = QLabel("Next to explore: " + "  ·  ".join(f.open_threads))
-                ot.setWordWrap(True)
-                ot.setStyleSheet("color: #fbbf24; font-size: 12px;")
-                lay.addWidget(ot)
+            card.toggled.connect(self._on_factor_card_toggled)
             self.ov_layout.addWidget(card)
+
+    def _on_factor_card_toggled(self, factor_id: str, is_expanded: bool) -> None:
+        if is_expanded:
+            self.expanded_factor_ids.add(factor_id)
+        else:
+            self.expanded_factor_ids.discard(factor_id)
 
     def _render_questions(self) -> None:
         self._clear_layout(self.q_list_layout)
+        self._question_cards.clear()
         st = self.current_state
         if not st:
             return
@@ -833,7 +986,9 @@ class QuestWindow(QMainWindow):
                 continue
             if needle and needle not in q.text.lower():
                 continue
-            self.q_list_layout.addWidget(self._build_question_card(q, st))
+            card = self._build_question_card(q, st)
+            self._question_cards[q.id] = card
+            self.q_list_layout.addWidget(card)
             shown += 1
 
         if shown == 0:
@@ -844,18 +999,28 @@ class QuestWindow(QMainWindow):
     def _build_question_card(self, q: Question, st: SubjectState) -> QFrame:
         card = QFrame()
         card.setObjectName("card")
+        is_active = self.answering_qid == q.id
+        if is_active:
+            card.setStyleSheet("QFrame#card { border: 1px solid #60a5fa; background-color: #131e33; }")
         lay = QVBoxLayout(card)
         lay.setContentsMargins(12, 10, 12, 10)
         lay.setSpacing(6)
 
         top_row = QHBoxLayout()
-        status_col = "#34d399" if q.status == "answered" else "#fbbf24"
-        status_txt = "Answered" if q.status == "answered" else "To Answer"
+        if is_active:
+            status_col = "#60a5fa"
+            status_txt = "Answering…"
+        elif q.status == "answered":
+            status_col = "#34d399"
+            status_txt = "Answered"
+        else:
+            status_col = "#fbbf24"
+            status_txt = "To Answer"
         meta = QLabel(f"<span style='color:{status_col};'>{status_txt}</span>  ·  {_human_label(q.strategy)} · {_human_label(q.angle)}")
         meta.setStyleSheet("font-size: 12px; color: #8b9bb4;")
         top_row.addWidget(meta, 1)
 
-        if q.status != "answered":
+        if q.status != "answered" and not is_active:
             ans_btn = QPushButton("Answer…")
             ans_btn.setObjectName("primaryBtn")
             ans_btn.clicked.connect(lambda _=False, qq=q: self.open_answer_dialog(qq))
@@ -886,13 +1051,28 @@ class QuestWindow(QMainWindow):
 
     def _on_graph_factor_selected(self, factor_id: str) -> None:
         self.selected_factor_id = factor_id or None
+        self._update_graph_detail()
         self._render_overview()
+
+    def _update_graph_detail(self) -> None:
+        st = self.current_state
+        if not st or not self.selected_factor_id or self.selected_factor_id not in st.factors:
+            self.graph_detail_lbl.setText("Click any node above to view its full explanation and connections.")
+            return
+        f = st.factors[self.selected_factor_id]
+        conf_txt, _ = _confidence_label(f.confidence)
+        rels = [st.factors[rid].name for rid in f.related_factor_ids if rid in st.factors]
+        rel_txt = f"  ·  Connected: {', '.join(rels)}" if rels else ""
+        self.graph_detail_lbl.setText(
+            f"<b>{f.name}</b> [{_human_label(f.kind)} · Confidence: {conf_txt}]{rel_txt}<br>{f.description}"
+        )
 
     def _render_coverage_and_graph(self) -> None:
         st = self.current_state
         if not st:
             return
         self.factor_graph.set_factors(list(st.factors.values()), self.selected_factor_id)
+        self._update_graph_detail()
         self._clear_layout(self.m_grid)
 
         pending_angles = {f"{q.strategy}:{q.angle}" for q in st.questions.values() if q.status == "pending"}
@@ -902,7 +1082,8 @@ class QuestWindow(QMainWindow):
             box.setObjectName("card")
             lay = QVBoxLayout(box)
             lay.setContentsMargins(10, 8, 10, 8)
-            h = QLabel(_human_label(strat))
+            explored_count = sum(1 for a in angles if f"{strat}:{a}" in st.covered_angles)
+            h = QLabel(f"{_human_label(strat)} ({explored_count}/{len(angles)})")
             h.setStyleSheet("color: #60a5fa; font-weight: 700; font-size: 12px;")
             lay.addWidget(h)
             parts = []
@@ -970,27 +1151,104 @@ class QuestWindow(QMainWindow):
         self.refresh_subjects(select_slug=self.current_slug)
 
     def run_round_clicked(self) -> None:
-        if not self.current_state or self._worker is not None:
+        st = self.current_state
+        if not st or self._worker is not None:
             return
+        batch = self.batch_spin.value()
+
+        if not llm.available():
+            # Manual mode: generate batch immediately and jump to pending questions
+            selected = engine.generate_round(st, batch_size=batch)
+            st.round += 1
+            storage.save(st, root=self.runs_dir)
+            self.refresh_subjects(select_slug=self.current_slug)
+            if selected:
+                self.q_status_combo.setCurrentText("pending")
+                self.tabs.setCurrentIndex(1)
+            return
+
+        pending = [q for q in st.questions.values() if q.status == "pending"][:batch]
+        remaining = max(0, batch - len(pending))
+        newly_selected = engine.generate_round(st, batch_size=remaining) if remaining > 0 else []
+        to_answer = pending + newly_selected
+        if not to_answer:
+            return
+
+        storage.save(st, root=self.runs_dir)
+        self.q_status_combo.setCurrentText("all")
+        self.tabs.setCurrentIndex(1)
         self.run_btn.setEnabled(False)
-        self.run_btn.setText("Exploring...")
-        self._worker = RoundWorker(self.current_state, self.batch_spin.value(), self.runs_dir)
+        self.run_btn.setText("Answering…")
+        self._render_all()
+
+        self._worker = RoundWorker(st, to_answer, self.runs_dir)
+        self._worker.question_started.connect(self._on_question_started)
+        self._worker.question_answered.connect(self._on_question_answered)
+        self._worker.question_failed.connect(self._on_question_failed)
         self._worker.finished_round.connect(self._on_round_done)
         self._worker.failed_round.connect(self._on_round_failed)
         self._worker.start()
 
+    def _on_question_started(self, qid: str) -> None:
+        self.answering_qid = qid
+        self._render_questions()
+        card = self._question_cards.get(qid)
+        if card is not None:
+            self.q_scroll.ensureWidgetVisible(card)
+
+    def _on_question_answered(self, qid: str, answer: str, factors: list, updates: list) -> None:
+        st = self.current_state
+        if not st or qid not in st.questions:
+            return
+        q = st.questions[qid]
+        q.answer = answer
+        q.status = "answered"
+        q.answered_at = time.time()
+        st.covered_angles.add(f"{q.strategy}:{q.angle}")
+        for fd in factors:
+            factor = engine.merge_factor(
+                st,
+                str(fd.get("name") or "unnamed"),
+                str(fd.get("kind") or "unknown"),
+                str(fd.get("description") or ""),
+                fd.get("confidence", 0.5),
+                fd.get("importance", 0.5),
+                q.id,
+                fd.get("open_threads"),
+            )
+            if factor.id not in q.factors_found:
+                q.factors_found.append(factor.id)
+        engine._link_cooccurring_factors(st, q.factors_found)
+        engine._apply_factor_updates(st, updates)
+        storage.save(st, root=self.runs_dir)
+        self.answering_qid = None
+        self._render_all()
+
+    def _on_question_failed(self, qid: str, err: str) -> None:
+        st = self.current_state
+        if st and qid in st.questions:
+            st.questions[qid].status = "pending"
+            st.log.append(f"round {st.round}: LLM error on {qid}: {err}")
+        self.answering_qid = None
+        self._render_questions()
+
     def _on_round_done(self, result: dict) -> None:
+        st = self.current_state
         self._worker = None
+        self.answering_qid = None
         self.run_btn.setEnabled(True)
         self.run_btn.setText("Explore Next")
+        if st:
+            st.round += 1
+            storage.save(st, root=self.runs_dir)
         self.refresh_subjects(select_slug=self.current_slug)
-        # In manual mode (0 answered), guide the user straight to the pending questions queue
         if result.get("answered", 0) == 0 and result.get("selected", 0) > 0:
             self.q_status_combo.setCurrentText("pending")
             self.tabs.setCurrentIndex(1)
 
     def _on_round_failed(self, err: str) -> None:
         self._worker = None
+        self.answering_qid = None
         self.run_btn.setEnabled(True)
         self.run_btn.setText("Explore Next")
         QMessageBox.warning(self, "Exploration Error", err)

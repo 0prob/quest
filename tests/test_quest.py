@@ -341,22 +341,49 @@ def test_native_desktop_ui_end_to_end(tmp_path, monkeypatch):
     assert win.width() >= 960
     assert win.sidebar.minimumWidth() >= 300
 
-    # Run 1 offline round via worker and trigger _on_round_done auto-navigation
-    worker = ui.RoundWorker(win.current_state, batch_size=3, runs_dir=runs_dir)
-    worker.run()
-    win._on_round_done({"selected": 3, "answered": 0, "failed": 0})
+    # Click Explore Next in manual mode generates questions and switches to Questions tab
+    win.batch_spin.setValue(3)
+    win.run_round_clicked()
     assert len(win.current_state.questions) == 3
     assert win.tabs.currentIndex() == 1
 
+    # Simulate streaming AI answer callbacks down the list
     qid = next(iter(win.current_state.questions))
-    win.save_manual_answer(qid, "Tunneling costs dominate", "Tunneling cost", "constraint")
+    win._on_question_started(qid)
+    assert win.answering_qid == qid
+    win._on_question_answered(
+        qid,
+        "Tunneling costs dominate",
+        [{"name": "Tunneling cost", "kind": "constraint", "description": "Deep bore expense", "confidence": 0.8, "importance": 0.9, "open_threads": []}],
+        [],
+    )
+    assert win.answering_qid is None
     assert win.current_state.questions[qid].status == "answered"
     assert len(win.current_state.factors) == 1
 
-    # Exercise Overview, Questions, Coverage & Graph tabs + SettingsDialog
+    # Overview cards expand/collapse on click
     win.tabs.setCurrentIndex(0)
+    card = win.ov_layout.itemAt(0).widget()
+    assert isinstance(card, ui.ClickableFactorCard)
+    assert card.body_widget.isHidden() is True
+    card._on_toggled_test = True
+    from PyQt6.QtCore import QPointF, Qt
+    from PyQt6.QtGui import QMouseEvent
+    ev = QMouseEvent(
+        QMouseEvent.Type.MouseButtonPress,
+        QPointF(10, 10),
+        QPointF(10, 10),
+        Qt.MouseButton.LeftButton,
+        Qt.MouseButton.LeftButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    card.mousePressEvent(ev)
+    assert card.expanded is True
+    assert card.factor_id in win.expanded_factor_ids
+
+    # Exercise Coverage & Graph tab with full node labels
     win.tabs.setCurrentIndex(2)
-    win.factor_graph.resize(600, 230)
+    win.factor_graph.resize(600, 320)
     win.factor_graph.repaint()
     dlg = ui.SettingsDialog(win, config_path=str(tmp_path / "ui-cfg.json"))
     dlg.provider_combo.setCurrentText("openai")
